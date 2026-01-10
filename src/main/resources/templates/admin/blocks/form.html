@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head>
+    <title>Edit Block</title>
+</head>
+<body>
+    <th:block layout:fragment="content">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+            <h1 class="h2">Edit Block</h1>
+            <a th:href="@{/admin/pages/{id}/blocks(id=${pageId})}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Blocks
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{/admin/blocks/{id}(id=${block.id})}" method="post">
+                            <div class="mb-3">
+                                <label for="blockType" class="form-label">Block Type</label>
+                                <select class="form-select" id="blockType" name="blockType" required>
+                                    <option th:each="type : ${blockTypes}"
+                                            th:value="${type}"
+                                            th:text="${type.displayName}"
+                                            th:selected="${block.blockType == type}">Type</option>
+                                </select>
+                            </div>
+
+                            <!-- Hero Fields -->
+                            <div id="heroFields" class="block-fields" th:style="${block.blockType.name() == 'HERO'} ? '' : 'display: none;'">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">Title</label>
+                                    <input type="text" class="form-control" id="title" name="title"
+                                           th:value="${blockContent['title']}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="subtitle" class="form-label">Subtitle</label>
+                                    <input type="text" class="form-control" id="subtitle" name="subtitle"
+                                           th:value="${blockContent['subtitle']}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="backgroundImage" class="form-label">Background Image URL</label>
+                                    <input type="url" class="form-control" id="backgroundImage" name="backgroundImage"
+                                           th:value="${blockContent['backgroundImage']}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ctaText" class="form-label">Button Text</label>
+                                    <input type="text" class="form-control" id="ctaText" name="ctaText"
+                                           th:value="${blockContent['ctaText']}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ctaLink" class="form-label">Button Link</label>
+                                    <input type="text" class="form-control" id="ctaLink" name="ctaLink"
+                                           th:value="${blockContent['ctaLink']}">
+                                </div>
+                            </div>
+
+                            <!-- Text Fields -->
+                            <div id="textFields" class="block-fields" th:style="${block.blockType.name() == 'TEXT'} ? '' : 'display: none;'">
+                                <div class="mb-3">
+                                    <label for="htmlContent" class="form-label">Content (HTML)</label>
+                                    <textarea class="form-control" id="htmlContent" name="htmlContent" rows="10"
+                                              th:text="${blockContent['htmlContent']}"></textarea>
+                                    <div class="form-text">You can use HTML tags for formatting</div>
+                                </div>
+                            </div>
+
+                            <!-- Image Fields -->
+                            <div id="imageFields" class="block-fields" th:style="${block.blockType.name() == 'IMAGE'} ? '' : 'display: none;'">
+                                <div class="mb-3">
+                                    <label for="imageUrl" class="form-label">Image URL</label>
+                                    <input type="url" class="form-control" id="imageUrl" name="imageUrl"
+                                           th:value="${blockContent['imageUrl']}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="altText" class="form-label">Alt Text</label>
+                                    <input type="text" class="form-control" id="altText" name="altText"
+                                           th:value="${blockContent['altText']}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="caption" class="form-label">Caption</label>
+                                    <input type="text" class="form-control" id="caption" name="caption"
+                                           th:value="${blockContent['caption']}">
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg"></i> Save Changes
+                                </button>
+                                <a th:href="@{/admin/pages/{id}/blocks(id=${pageId})}" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <th:block layout:fragment="scripts">
+        <script>
+            document.getElementById('blockType').addEventListener('change', function() {
+                // Hide all field groups
+                document.querySelectorAll('.block-fields').forEach(el => el.style.display = 'none');
+
+                // Show relevant fields
+                const type = this.value;
+                if (type === 'HERO') {
+                    document.getElementById('heroFields').style.display = 'block';
+                } else if (type === 'TEXT') {
+                    document.getElementById('textFields').style.display = 'block';
+                } else if (type === 'IMAGE') {
+                    document.getElementById('imageFields').style.display = 'block';
+                }
+            });
+        </script>
+    </th:block>
+</body>
+</html>

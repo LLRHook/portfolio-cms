@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="render(block)">
+    <section class="image-section py-4">
+        <div class="container text-center">
+            <figure class="figure">
+                <img th:src="${block['imageUrl']}"
+                     th:alt="${block['altText'] ?: 'Image'}"
+                     class="figure-img img-fluid rounded shadow">
+                <figcaption class="figure-caption mt-2 fs-6"
+                            th:text="${block['caption']}"
+                            th:if="${block['caption']}">Image caption</figcaption>
+            </figure>
+        </div>
+    </section>
+</th:block>
+</html>

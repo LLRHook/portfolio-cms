@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head>
+    <title th:text="${isNew} ? 'New Page' : 'Edit Page'">Page Form</title>
+</head>
+<body>
+    <th:block layout:fragment="content">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+            <h1 class="h2" th:text="${isNew} ? 'New Page' : 'Edit Page'">Page Form</h1>
+            <a th:href="@{/admin/pages}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Pages
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="${isNew} ? @{/admin/pages} : @{/admin/pages/{id}(id=${page.id})}" method="post">
+
+                            <div class="mb-3">
+                                <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="title" name="title"
+                                       th:value="${page.title}" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="slug" class="form-label">Slug <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">/</span>
+                                    <input type="text" class="form-control" id="slug" name="slug"
+                                           th:value="${page.slug}" required pattern="[a-z0-9-]+"
+                                           title="Only lowercase letters, numbers, and hyphens">
+                                </div>
+                                <div class="form-text">URL-friendly identifier (e.g., "about-us")</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="template" class="form-label">Template <span class="text-danger">*</span></label>
+                                <select class="form-select" id="template" name="template" required>
+                                    <option th:each="t : ${templates}"
+                                            th:value="${t}"
+                                            th:text="${t.displayName}"
+                                            th:selected="${page.template == t}">Template</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="metaDescription" class="form-label">Meta Description</label>
+                                <textarea class="form-control" id="metaDescription" name="metaDescription"
+                                          rows="2" maxlength="500" th:text="${page.metaDescription}"></textarea>
+                                <div class="form-text">SEO description (max 500 characters)</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="published" name="published"
+                                           value="true" th:checked="${page.published}">
+                                    <label class="form-check-label" for="published">
+                                        Published
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg"></i>
+                                    <span th:text="${isNew} ? 'Create Page' : 'Save Changes'">Save</span>
+                                </button>
+                                <a th:href="@{/admin/pages}" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4" th:unless="${isNew}">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">Page Actions</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/admin/pages/{id}/blocks(id=${page.id})}" class="btn btn-outline-primary">
+                                <i class="bi bi-grid-3x3"></i> Manage Content Blocks
+                            </a>
+                            <a th:href="@{'/' + ${page.slug}}" target="_blank" class="btn btn-outline-secondary">
+                                <i class="bi bi-eye"></i> Preview Page
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <th:block layout:fragment="scripts">
+        <script>
+            // Auto-generate slug from title
+            document.getElementById('title').addEventListener('input', function() {
+                const slugField = document.getElementById('slug');
+                if (!slugField.value || slugField.dataset.autoGenerated === 'true') {
+                    slugField.value = this.value
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/^-|-$/g, '');
+                    slugField.dataset.autoGenerated = 'true';
+                }
+            });
+
+            document.getElementById('slug').addEventListener('input', function() {
+                this.dataset.autoGenerated = 'false';
+            });
+        </script>
+    </th:block>
+</body>
+</html>

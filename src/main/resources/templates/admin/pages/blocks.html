@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head>
+    <title>Manage Blocks</title>
+</head>
+<body>
+    <th:block layout:fragment="content">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+            <div>
+                <h1 class="h2">Content Blocks</h1>
+                <p class="text-muted mb-0">Page: <strong th:text="${page.title}">Page Title</strong></p>
+            </div>
+            <div class="btn-group">
+                <a th:href="@{/admin/pages/{id}/edit(id=${page.id})}" class="btn btn-outline-secondary">
+                    <i class="bi bi-pencil"></i> Edit Page
+                </a>
+                <a th:href="@{'/' + ${page.slug}}" target="_blank" class="btn btn-outline-info">
+                    <i class="bi bi-eye"></i> Preview
+                </a>
+                <a th:href="@{/admin/pages}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Existing Blocks -->
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Current Blocks</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(blocks)}" class="text-muted text-center py-4">
+                            <i class="bi bi-grid-3x3 fs-1 d-block mb-3"></i>
+                            No content blocks yet. Add one using the form on the right.
+                        </div>
+                        <div th:unless="${#lists.isEmpty(blocks)}" class="list-group">
+                            <div th:each="block, iterStat : ${blocks}" class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <span class="badge bg-secondary me-3" th:text="${block.sortOrder}">#</span>
+                                        <div>
+                                            <strong th:text="${block.blockType.displayName}">Block Type</strong>
+                                            <br>
+                                            <small class="text-muted" th:text="${block.blockType.name()}">TYPE</small>
+                                        </div>
+                                    </div>
+                                    <div class="btn-group btn-group-sm">
+                                        <!-- Move Up -->
+                                        <form th:action="@{/admin/blocks/{id}/move-up(id=${block.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-secondary" th:disabled="${iterStat.first}" title="Move Up">
+                                                <i class="bi bi-arrow-up"></i>
+                                            </button>
+                                        </form>
+                                        <!-- Move Down -->
+                                        <form th:action="@{/admin/blocks/{id}/move-down(id=${block.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-secondary" th:disabled="${iterStat.last}" title="Move Down">
+                                                <i class="bi bi-arrow-down"></i>
+                                            </button>
+                                        </form>
+                                        <!-- Edit -->
+                                        <a th:href="@{/admin/blocks/{id}/edit(id=${block.id})}" class="btn btn-outline-primary" title="Edit">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <!-- Delete -->
+                                        <form th:action="@{/admin/blocks/{id}/delete(id=${block.id})}" method="post" class="d-inline" onsubmit="return confirm('Delete this block?');">
+                                            <button type="submit" class="btn btn-outline-danger" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add New Block Form -->
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Add New Block</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/admin/pages/{id}/blocks(id=${page.id})}" method="post">
+                            <div class="mb-3">
+                                <label for="blockType" class="form-label">Block Type</label>
+                                <select class="form-select" id="blockType" name="blockType" required>
+                                    <option value="">Select a type...</option>
+                                    <option th:each="type : ${blockTypes}"
+                                            th:value="${type}"
+                                            th:text="${type.displayName}">Type</option>
+                                </select>
+                            </div>
+
+                            <!-- Hero Fields -->
+                            <div id="heroFields" class="block-fields" style="display: none;">
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">Title</label>
+                                    <input type="text" class="form-control" id="title" name="title">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="subtitle" class="form-label">Subtitle</label>
+                                    <input type="text" class="form-control" id="subtitle" name="subtitle">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="backgroundImage" class="form-label">Background Image URL</label>
+                                    <input type="url" class="form-control" id="backgroundImage" name="backgroundImage">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ctaText" class="form-label">Button Text</label>
+                                    <input type="text" class="form-control" id="ctaText" name="ctaText">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ctaLink" class="form-label">Button Link</label>
+                                    <input type="text" class="form-control" id="ctaLink" name="ctaLink">
+                                </div>
+                            </div>
+
+                            <!-- Text Fields -->
+                            <div id="textFields" class="block-fields" style="display: none;">
+                                <div class="mb-3">
+                                    <label for="htmlContent" class="form-label">Content (HTML)</label>
+                                    <textarea class="form-control" id="htmlContent" name="htmlContent" rows="6"></textarea>
+                                    <div class="form-text">You can use HTML tags for formatting</div>
+                                </div>
+                            </div>
+
+                            <!-- Image Fields -->
+                            <div id="imageFields" class="block-fields" style="display: none;">
+                                <div class="mb-3">
+                                    <label for="imageUrl" class="form-label">Image URL</label>
+                                    <input type="url" class="form-control" id="imageUrl" name="imageUrl">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="altText" class="form-label">Alt Text</label>
+                                    <input type="text" class="form-control" id="altText" name="altText">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="caption" class="form-label">Caption</label>
+                                    <input type="text" class="form-control" id="caption" name="caption">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100" id="submitBtn" disabled>
+                                <i class="bi bi-plus-lg"></i> Add Block
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <th:block layout:fragment="scripts">
+        <script>
+            document.getElementById('blockType').addEventListener('change', function() {
+                // Hide all field groups
+                document.querySelectorAll('.block-fields').forEach(el => el.style.display = 'none');
+
+                // Show relevant fields
+                const type = this.value;
+                if (type === 'HERO') {
+                    document.getElementById('heroFields').style.display = 'block';
+                } else if (type === 'TEXT') {
+                    document.getElementById('textFields').style.display = 'block';
+                } else if (type === 'IMAGE') {
+                    document.getElementById('imageFields').style.display = 'block';
+                }
+
+                // Enable/disable submit button
+                document.getElementById('submitBtn').disabled = !type;
+            });
+        </script>
+    </th:block>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title th:text="${page.title}">Page Title</title>
+</head>
+<body>
+    <th:block layout:fragment="content">
+        <div class="container mt-4">
+            <!-- Page Title -->
+            <h1 class="mb-4" th:text="${page.title}">Page Title</h1>
+
+            <!-- Render content blocks -->
+            <th:block th:each="block : ${blocks}">
+                <th:block th:switch="${block.type}">
+                    <th:block th:case="'HERO'" th:replace="~{fragments/blocks/hero :: render(${block})}"/>
+                    <th:block th:case="'TEXT'" th:replace="~{fragments/blocks/text :: render(${block})}"/>
+                    <th:block th:case="'IMAGE'" th:replace="~{fragments/blocks/image :: render(${block})}"/>
+                </th:block>
+            </th:block>
+        </div>
+    </th:block>
+</body>
+</html>
