@@ -4,10 +4,9 @@
     <section class="image-section py-4">
         <div class="container text-center">
             <figure class="figure">
-                <img th:src="${block['imageUrl']}"
+                <img th:src="${block['imageUrl'] ?: '/images/placeholder.svg'}"
                      th:alt="${block['altText'] ?: 'Image'}"
-                     onerror="this.onerror=null; this.src='/images/placeholder.svg';"
-                     class="figure-img img-fluid rounded shadow">
+                     class="figure-img img-fluid rounded shadow image-fallback">
                 <figcaption class="figure-caption mt-2 fs-6"
                             th:text="${block['caption']}"
                             th:if="${block['caption']}">Image caption</figcaption>

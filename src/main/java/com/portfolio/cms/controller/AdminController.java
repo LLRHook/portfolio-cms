@@ -5,6 +5,7 @@ import com.portfolio.cms.domain.ContentBlock;
 import com.portfolio.cms.domain.Page;
 import com.portfolio.cms.domain.PageTemplate;
 import com.portfolio.cms.exception.PageNotFoundException;
+import com.portfolio.cms.service.HtmlSanitizer;
 import com.portfolio.cms.service.PageService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -25,6 +26,7 @@ public class AdminController {
 
     private final PageService pageService;
     private final ObjectMapper objectMapper;
+    private final HtmlSanitizer htmlSanitizer;
 
     // Dashboard
 
@@ -255,15 +257,20 @@ public class AdminController {
             case HERO:
                 if (title != null) content.put("title", title);
                 if (subtitle != null) content.put("subtitle", subtitle);
-                if (backgroundImage != null) content.put("backgroundImage", backgroundImage);
+                // Validate and sanitize URL
+                String sanitizedBgImage = htmlSanitizer.sanitizeUrl(backgroundImage);
+                if (sanitizedBgImage != null) content.put("backgroundImage", sanitizedBgImage);
                 if (ctaText != null) content.put("ctaText", ctaText);
                 if (ctaLink != null) content.put("ctaLink", ctaLink);
                 break;
             case TEXT:
-                if (htmlContent != null) content.put("htmlContent", htmlContent);
+                // Sanitize HTML content to prevent XSS
+                if (htmlContent != null) content.put("htmlContent", htmlSanitizer.sanitize(htmlContent));
                 break;
             case IMAGE:
-                if (imageUrl != null) content.put("imageUrl", imageUrl);
+                // Validate and sanitize URL
+                String sanitizedImageUrl = htmlSanitizer.sanitizeUrl(imageUrl);
+                if (sanitizedImageUrl != null) content.put("imageUrl", sanitizedImageUrl);
                 if (altText != null) content.put("altText", altText);
                 if (caption != null) content.put("caption", caption);
                 break;

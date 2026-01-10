@@ -39,9 +39,25 @@ public class SecurityConfig {
                 .logoutSuccessUrl("/login?logout")
                 .permitAll()
             )
-            // Allow H2 console frames (dev only)
+            // Security headers
             .headers(headers -> headers
+                // Allow H2 console frames (dev only)
                 .frameOptions(frameOptions -> frameOptions.sameOrigin())
+                // Prevent MIME type sniffing
+                .contentTypeOptions(contentTypeOptions -> {})
+                // XSS protection (legacy but still useful)
+                .xssProtection(xss -> xss.headerValue(org.springframework.security.web.header.writers.XXssProtectionHeaderWriter.HeaderValue.ENABLED_MODE_BLOCK))
+                // Referrer policy
+                .referrerPolicy(referrer -> referrer.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                // Content Security Policy
+                .contentSecurityPolicy(csp -> csp.policyDirectives(
+                    "default-src 'self'; " +
+                    "script-src 'self' https://cdn.jsdelivr.net; " +
+                    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
+                    "font-src 'self' https://cdn.jsdelivr.net; " +
+                    "img-src 'self' data: https:; " +
+                    "frame-ancestors 'self'"
+                ))
             )
             // Enable CSRF but allow H2 console
             .csrf(csrf -> csrf

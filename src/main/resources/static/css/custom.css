@@ -155,6 +155,13 @@ html {
     background-color: #e9ecef;
 }
 
+/* Image fallback for broken images (CSP-compliant, no inline JS) */
+.image-fallback {
+    min-height: 200px;
+    background-color: #e9ecef;
+    object-fit: cover;
+}
+
 /* Navbar improvements */
 .navbar {
     box-shadow: var(--shadow-sm);
