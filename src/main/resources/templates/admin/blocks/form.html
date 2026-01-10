@@ -101,22 +101,7 @@
     </th:block>
 
     <th:block layout:fragment="scripts">
-        <script>
-            document.getElementById('blockType').addEventListener('change', function() {
-                // Hide all field groups
-                document.querySelectorAll('.block-fields').forEach(el => el.style.display = 'none');
-
-                // Show relevant fields
-                const type = this.value;
-                if (type === 'HERO') {
-                    document.getElementById('heroFields').style.display = 'block';
-                } else if (type === 'TEXT') {
-                    document.getElementById('textFields').style.display = 'block';
-                } else if (type === 'IMAGE') {
-                    document.getElementById('imageFields').style.display = 'block';
-                }
-            });
-        </script>
+        <script th:src="@{/js/admin/block-form.js}"></script>
     </th:block>
 </body>
 </html>

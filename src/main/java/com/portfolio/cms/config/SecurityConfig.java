@@ -56,6 +56,7 @@ public class SecurityConfig {
                     "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
                     "font-src 'self' https://cdn.jsdelivr.net; " +
                     "img-src 'self' data: https:; " +
+                    "connect-src 'self' https://cdn.jsdelivr.net; " +
                     "frame-ancestors 'self'"
                 ))
             )
