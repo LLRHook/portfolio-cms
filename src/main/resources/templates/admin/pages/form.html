@@ -19,6 +19,7 @@
                 <div class="card">
                     <div class="card-body">
                         <form th:action="${isNew} ? @{/admin/pages} : @{/admin/pages/{id}(id=${page.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
                             <div class="mb-3">
                                 <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
@@ -31,7 +32,7 @@
                                 <div class="input-group">
                                     <span class="input-group-text">/</span>
                                     <input type="text" class="form-control" id="slug" name="slug"
-                                           th:value="${page.slug}" required pattern="[a-z0-9-]+"
+                                           th:value="${page.slug}" required pattern="[a-z0-9\-]+"
                                            title="Only lowercase letters, numbers, and hyphens">
                                 </div>
                                 <div class="form-text">URL-friendly identifier (e.g., "about-us")</div>

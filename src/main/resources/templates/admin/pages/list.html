@@ -57,7 +57,8 @@
                                         <a th:href="@{'/' + ${page.slug}}" target="_blank" class="btn btn-outline-info" title="View">
                                             <i class="bi bi-eye"></i>
                                         </a>
-                                        <form th:action="@{/admin/pages/{id}/delete(id=${page.id})}" method="post" class="d-inline" onsubmit="return confirm('Delete this page?');">
+                                        <form th:action="@{/admin/pages/{id}/delete(id=${page.id})}" method="post" class="d-inline" data-confirm="Delete this page?">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                                             <button type="submit" class="btn btn-outline-danger" title="Delete">
                                                 <i class="bi bi-trash"></i>
                                             </button>
