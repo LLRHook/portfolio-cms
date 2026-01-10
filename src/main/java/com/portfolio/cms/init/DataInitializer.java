@@ -4,12 +4,15 @@ import com.portfolio.cms.domain.BlockType;
 import com.portfolio.cms.domain.ContentBlock;
 import com.portfolio.cms.domain.Page;
 import com.portfolio.cms.domain.PageTemplate;
+import com.portfolio.cms.domain.User;
 import com.portfolio.cms.repository.PageRepository;
+import com.portfolio.cms.repository.UserRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -21,16 +24,32 @@ import java.util.Map;
 public class DataInitializer implements CommandLineRunner {
 
     private final PageRepository pageRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
     private final ObjectMapper objectMapper;
 
     @Override
     public void run(String... args) {
+        createDefaultUser();
+
         if (pageRepository.count() == 0) {
             log.info("Initializing sample data...");
             createHomePage();
             createAboutPage();
             createPortfolioPage();
             log.info("Sample data created successfully");
+        }
+    }
+
+    private void createDefaultUser() {
+        if (userRepository.findByUsername("admin").isEmpty()) {
+            User admin = User.builder()
+                    .username("admin")
+                    .password(passwordEncoder.encode("admin"))
+                    .role("ADMIN")
+                    .build();
+            userRepository.save(admin);
+            log.info("Default admin user created (username: admin, password: admin)");
         }
     }
 

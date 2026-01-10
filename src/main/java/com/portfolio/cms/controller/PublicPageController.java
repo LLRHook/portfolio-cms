@@ -32,9 +32,12 @@ public class PublicPageController {
 
     @GetMapping("/{slug}")
     public String viewPage(@PathVariable String slug, Model model) {
-        // Don't intercept admin routes
+        // Don't intercept admin or auth routes
         if (slug.equals("admin")) {
             return "forward:/admin";
+        }
+        if (slug.equals("login") || slug.equals("logout")) {
+            return "forward:/" + slug;
         }
 
         Page page = pageService.findPublishedBySlug(slug)
