@@ -6,6 +6,7 @@
             <figure class="figure">
                 <img th:src="${block['imageUrl']}"
                      th:alt="${block['altText'] ?: 'Image'}"
+                     onerror="this.onerror=null; this.src='/images/placeholder.svg';"
                      class="figure-img img-fluid rounded shadow">
                 <figcaption class="figure-caption mt-2 fs-6"
                             th:text="${block['caption']}"

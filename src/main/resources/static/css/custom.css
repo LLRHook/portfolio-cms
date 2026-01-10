@@ -149,6 +149,12 @@ html {
     padding-top: 1rem;
 }
 
+/* Placeholder image styling */
+.image-section .figure-img[src$="placeholder.svg"] {
+    opacity: 0.7;
+    background-color: #e9ecef;
+}
+
 /* Navbar improvements */
 .navbar {
     box-shadow: var(--shadow-sm);
