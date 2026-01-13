@@ -18,8 +18,6 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Allow public access to static resources
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
-                // Allow public access to H2 console (dev only)
-                .requestMatchers("/h2-console/**").permitAll()
                 // Allow public access to public pages
                 .requestMatchers("/", "/home", "/about", "/portfolio", "/contact").permitAll()
                 // Allow any page slug (public pages)
@@ -41,8 +39,8 @@ public class SecurityConfig {
             )
             // Security headers
             .headers(headers -> headers
-                // Allow H2 console frames (dev only)
-                .frameOptions(frameOptions -> frameOptions.sameOrigin())
+                // Prevent clickjacking
+                .frameOptions(frameOptions -> frameOptions.deny())
                 // Prevent MIME type sniffing
                 .contentTypeOptions(contentTypeOptions -> {})
                 // XSS protection (legacy but still useful)
@@ -59,10 +57,6 @@ public class SecurityConfig {
                     "connect-src 'self' https://cdn.jsdelivr.net; " +
                     "frame-ancestors 'self'"
                 ))
-            )
-            // Enable CSRF but allow H2 console
-            .csrf(csrf -> csrf
-                .ignoringRequestMatchers("/h2-console/**")
             );
 
         return http.build();
