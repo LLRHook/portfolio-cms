@@ -254,7 +254,8 @@ public class AdminController {
                 String sanitizedBgImage = htmlSanitizer.sanitizeUrl(backgroundImage);
                 if (sanitizedBgImage != null) content.put("backgroundImage", sanitizedBgImage);
                 if (ctaText != null) content.put("ctaText", ctaText);
-                if (ctaLink != null) content.put("ctaLink", ctaLink);
+                String link = htmlSanitizer.sanitizeUrl(ctaLink);
+                if (link != null) content.put("ctaLink", link);
                 break;
             case TEXT:
                 // Sanitize HTML content to prevent XSS

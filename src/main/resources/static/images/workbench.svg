@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="440" viewBox="0 0 1120 440">
+  <title>Code and layout on a workbench</title>
+  <rect width="1120" height="440" fill="#e2eeeb"/>
+  <path fill="#94c9bb" d="M0 323h1120v117H0z"/>
+  <circle cx="875" cy="240" r="178" fill="#fbb367"/>
+  <path fill="#49798b" d="M120 339h890v15H120z"/>
+  <rect x="192" y="46" width="526" height="271" rx="13" fill="#183747"/>
+  <path fill="#345467" d="M418 317h75v18h32v5H389v-5h29z"/>
+  <g stroke-width="10" stroke-linecap="round" fill="none">
+    <path stroke="#71dfb7" d="M229 88h120m-91 29h25m45 0h116m-160 91h75m-130 60h66"/>
+    <path stroke="#fab081" d="M369 88h81m-164 60h44m-15 30h75m-133 60h188"/>
+    <path stroke="#b2dcf4" d="M348 148h115m-54 30h94m-124 30h94"/>
+  </g>
+  <rect x="565" y="79" width="122" height="188" rx="6" fill="#294959"/>
+  <path fill="#446879" d="M579 95h93v14h-93zm0 24h42v55h-42zm50 0h43v55h-43zm-50 64h93v69h-93z"/>
+  <rect x="608" y="168" width="260" height="167" rx="8" fill="#32516a"/>
+  <rect x="618" y="178" width="240" height="144" rx="4" fill="#fafffa"/>
+  <path fill="#357468" d="M631 195h80v8h-80zm0 19h214v35H631z"/>
+  <path fill="#b5d8d0" d="M631 259h102v51H631zm112 0h102v51H743z"/>
+  <rect x="584" y="328" width="307" height="12" rx="5" fill="#526e7a"/>
+  <path d="M153 277q-60-19-64-74 50 2 64 60-6-65 34-85 16 42-34 99" fill="#24635c"/>
+  <path d="M120 267h64l-11 72h-42z" fill="#fef0db"/>
+  <path d="M917 273h60v49q0 17-18 17h-24q-18 0-18-17z" fill="#fff7eb"/>
+  <path d="M976 286q39 0 0 34" stroke="#fff7eb" fill="none" stroke-width="9"/>
+</svg>

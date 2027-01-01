@@ -13,6 +13,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,6 +35,7 @@ class StartupTest {
     void emptyInstallationRendersPublicPagesWithoutCreatingAnAdministrator() throws Exception {
         assertThat(users.count()).isZero();
         assertThat(pages.count()).isEqualTo(3);
+        Map<String, Long> sections = Map.of("home", 4L, "about", 5L, "portfolio", 11L);
         try (HttpClient client = HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.NORMAL).build()) {
             for (String slug : List.of("", "home", "about", "portfolio")) {
@@ -42,7 +44,12 @@ class StartupTest {
                 var response = client.send(request, HttpResponse.BodyHandlers.ofString());
                 assertThat(response.statusCode()).as(slug).isEqualTo(200);
                 assertThat(response.uri().getPath()).isEqualTo("/" + (slug.isEmpty() ? "home" : slug));
-                assertThat(response.body()).contains("<html", "</html>");
+                String document = response.body();
+                assertThat(document).contains("<html", "</html>");
+                String route = response.uri().getPath().substring(1);
+                long count = java.util.regex.Pattern.compile("<section\\s").matcher(document).results().count();
+                assertThat(count).as("one section for each block at /%s", route).isEqualTo(sections.get(route));
+                assertThat(document).doesNotContain("cdn.jsdelivr.net", "picsum.photos", "placeholder.svg");
             }
         }
     }

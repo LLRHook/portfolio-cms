@@ -75,7 +75,7 @@ public class DataInitializer implements SmartInitializingSingleton {
                 .content(toJson(Map.of(
                         "title", "Hi, I'm Victor Ivanov",
                         "subtitle", "Full-Stack Developer crafting elegant solutions with Java, Spring Boot & modern web technologies",
-                        "backgroundImage", "https://picsum.photos/id/1/1920/1080",
+                        "backgroundImage", "/images/grid.svg",
                         "ctaText", "View My Projects",
                         "ctaLink", "/portfolio"
                 )))
@@ -87,9 +87,9 @@ public class DataInitializer implements SmartInitializingSingleton {
                 .page(home)
                 .blockType(BlockType.IMAGE)
                 .content(toJson(Map.of(
-                        "imageUrl", "https://picsum.photos/id/180/1200/600",
+                        "imageUrl", "/images/workbench.svg",
                         "altText", "Modern workspace with code on screen",
-                        "caption", "Clean code, clean workspace, clean solutions"
+                        "caption", "From the data model to the page layout"
                 )))
                 .sortOrder(2)
                 .build();
@@ -177,7 +177,7 @@ public class DataInitializer implements SmartInitializingSingleton {
                 .content(toJson(Map.of(
                         "title", "About Me",
                         "subtitle", "The story behind the code",
-                        "backgroundImage", "https://picsum.photos/id/367/1920/1080"
+                        "backgroundImage", "/images/grid.svg"
                 )))
                 .sortOrder(1)
                 .build();
@@ -187,9 +187,9 @@ public class DataInitializer implements SmartInitializingSingleton {
                 .page(about)
                 .blockType(BlockType.IMAGE)
                 .content(toJson(Map.of(
-                        "imageUrl", "https://picsum.photos/id/338/800/500",
+                        "imageUrl", "/images/workbench.svg",
                         "altText", "Developer workspace",
-                        "caption", "Where the magic happens"
+                        "caption", "A workspace for building and testing interfaces"
                 )))
                 .sortOrder(2)
                 .build();
@@ -301,7 +301,7 @@ public class DataInitializer implements SmartInitializingSingleton {
                 .content(toJson(Map.of(
                         "title", "My Work",
                         "subtitle", "A selection of projects I've built and contributed to",
-                        "backgroundImage", "https://picsum.photos/id/119/1920/1080"
+                        "backgroundImage", "/images/grid.svg"
                 )))
                 .sortOrder(1)
                 .build();
@@ -326,8 +326,8 @@ public class DataInitializer implements SmartInitializingSingleton {
                 .page(portfolio)
                 .blockType(BlockType.IMAGE)
                 .content(toJson(Map.of(
-                        "imageUrl", "https://picsum.photos/id/3/1200/600",
-                        "altText", "E-Commerce Platform Screenshot",
+                        "imageUrl", "/images/store.svg",
+                        "altText", "The checkout moves from a cart through payment to an order",
                         "caption", "Full-featured shopping cart, payment integration, and admin dashboard"
                 )))
                 .sortOrder(3)
@@ -384,9 +384,9 @@ public class DataInitializer implements SmartInitializingSingleton {
                 .page(portfolio)
                 .blockType(BlockType.IMAGE)
                 .content(toJson(Map.of(
-                        "imageUrl", "https://picsum.photos/id/60/1200/600",
-                        "altText", "CMS Dashboard",
-                        "caption", "Intuitive admin interface for managing pages and content blocks"
+                        "imageUrl", "/images/publishing.svg",
+                        "altText", "A draft goes through review before publication",
+                        "caption", "Check the draft against the current page before publishing"
                 )))
                 .sortOrder(6)
                 .build();
@@ -442,9 +442,9 @@ public class DataInitializer implements SmartInitializingSingleton {
                 .page(portfolio)
                 .blockType(BlockType.IMAGE)
                 .content(toJson(Map.of(
-                        "imageUrl", "https://picsum.photos/id/2/1200/600",
-                        "altText", "API Documentation",
-                        "caption", "OpenAPI documentation with interactive testing interface"
+                        "imageUrl", "/images/tasks.svg",
+                        "altText", "A task request is validated before the service responds",
+                        "caption", "The task service checks each request before returning a result"
                 )))
                 .sortOrder(9)
                 .build();

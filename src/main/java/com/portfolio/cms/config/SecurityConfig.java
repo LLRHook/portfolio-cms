@@ -50,11 +50,11 @@ public class SecurityConfig {
                 // Content Security Policy
                 .contentSecurityPolicy(csp -> csp.policyDirectives(
                     "default-src 'self'; " +
-                    "script-src 'self' https://cdn.jsdelivr.net; " +
-                    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
-                    "font-src 'self' https://cdn.jsdelivr.net; " +
+                    "script-src 'self'; " +
+                    "style-src 'self' 'unsafe-inline'; " +
+                    "font-src 'self'; " +
                     "img-src 'self' data: https:; " +
-                    "connect-src 'self' https://cdn.jsdelivr.net; " +
+                    "connect-src 'self'; " +
                     "frame-ancestors 'self'"
                 ))
             );

@@ -52,7 +52,7 @@ public class HtmlSanitizer {
     }
 
     public String sanitizeUrl(String url) {
-        if (!isValidUrl(url)) {
+        if (url == null || url.isBlank() || !isValidUrl(url)) {
             return null;
         }
         return url;
