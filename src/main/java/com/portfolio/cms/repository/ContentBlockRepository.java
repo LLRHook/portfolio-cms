@@ -8,11 +8,16 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ContentBlockRepository extends JpaRepository<ContentBlock, Long> {
 
     List<ContentBlock> findByPageIdOrderBySortOrderAsc(Long pageId);
+
+    Optional<ContentBlock> findFirstByPageIdAndSortOrderLessThanOrderBySortOrderDesc(Long pageId, Integer sortOrder);
+
+    Optional<ContentBlock> findFirstByPageIdAndSortOrderGreaterThanOrderBySortOrderAsc(Long pageId, Integer sortOrder);
 
     @Modifying
     @Query("UPDATE ContentBlock cb SET cb.sortOrder = cb.sortOrder + 1 WHERE cb.page.id = :pageId AND cb.sortOrder >= :fromOrder")

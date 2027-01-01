@@ -7,14 +7,14 @@ import com.portfolio.cms.domain.PageTemplate;
 import com.portfolio.cms.exception.PageNotFoundException;
 import com.portfolio.cms.service.HtmlSanitizer;
 import com.portfolio.cms.service.PageService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -32,8 +32,9 @@ public class AdminController {
 
     @GetMapping
     public String dashboard(Model model) {
-        model.addAttribute("pageCount", pageService.count());
-        model.addAttribute("pages", pageService.findAll());
+        var pages = pageService.findAll();
+        model.addAttribute("pageCount", (long) pages.size());
+        model.addAttribute("pages", pages);
         return "admin/dashboard";
     }
 
@@ -173,7 +174,7 @@ public class AdminController {
                         new TypeReference<Map<String, Object>>() {}
                 );
                 model.addAttribute("blockContent", content);
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 model.addAttribute("blockContent", new HashMap<>());
             }
         } else {
@@ -227,22 +228,14 @@ public class AdminController {
     // Move Block Up/Down
 
     @PostMapping("/blocks/{id}/move-up")
-    public String moveBlockUp(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        ContentBlock block = pageService.findBlockById(id)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + id));
-        Long pageId = block.getPage().getId();
-
-        pageService.moveBlockUp(id);
+    public String moveBlockUp(@PathVariable Long id) {
+        Long pageId = pageService.moveBlockUp(id);
         return "redirect:/admin/pages/" + pageId + "/blocks";
     }
 
     @PostMapping("/blocks/{id}/move-down")
-    public String moveBlockDown(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        ContentBlock block = pageService.findBlockById(id)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + id));
-        Long pageId = block.getPage().getId();
-
-        pageService.moveBlockDown(id);
+    public String moveBlockDown(@PathVariable Long id) {
+        Long pageId = pageService.moveBlockDown(id);
         return "redirect:/admin/pages/" + pageId + "/blocks";
     }
 
@@ -278,7 +271,7 @@ public class AdminController {
 
         try {
             return objectMapper.writeValueAsString(content);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "{}";
         }
     }

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiFunction;
 
 @Service
 @RequiredArgsConstructor
@@ -130,51 +131,25 @@ public class PageService {
         contentBlockRepository.deleteById(blockId);
     }
 
-    public void moveBlockUp(Long blockId) {
-        ContentBlock block = contentBlockRepository.findById(blockId)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + blockId));
-
-        List<ContentBlock> blocks = contentBlockRepository.findByPageIdOrderBySortOrderAsc(block.getPage().getId());
-
-        int currentIndex = -1;
-        for (int i = 0; i < blocks.size(); i++) {
-            if (blocks.get(i).getId().equals(blockId)) {
-                currentIndex = i;
-                break;
-            }
-        }
-
-        if (currentIndex > 0) {
-            ContentBlock previousBlock = blocks.get(currentIndex - 1);
-            Integer tempOrder = block.getSortOrder();
-            block.setSortOrder(previousBlock.getSortOrder());
-            previousBlock.setSortOrder(tempOrder);
-            contentBlockRepository.save(block);
-            contentBlockRepository.save(previousBlock);
-        }
+    public Long moveBlockUp(Long blockId) {
+        return moveBlock(blockId, contentBlockRepository::findFirstByPageIdAndSortOrderLessThanOrderBySortOrderDesc);
     }
 
-    public void moveBlockDown(Long blockId) {
+    public Long moveBlockDown(Long blockId) {
+        return moveBlock(blockId, contentBlockRepository::findFirstByPageIdAndSortOrderGreaterThanOrderBySortOrderAsc);
+    }
+
+    private Long moveBlock(Long blockId, BiFunction<Long, Integer, Optional<ContentBlock>> findNeighbor) {
         ContentBlock block = contentBlockRepository.findById(blockId)
                 .orElseThrow(() -> new RuntimeException("Block not found: " + blockId));
+        Long pageId = block.getPage().getId();
+        Integer order = block.getSortOrder();
 
-        List<ContentBlock> blocks = contentBlockRepository.findByPageIdOrderBySortOrderAsc(block.getPage().getId());
-
-        int currentIndex = -1;
-        for (int i = 0; i < blocks.size(); i++) {
-            if (blocks.get(i).getId().equals(blockId)) {
-                currentIndex = i;
-                break;
-            }
-        }
-
-        if (currentIndex >= 0 && currentIndex < blocks.size() - 1) {
-            ContentBlock nextBlock = blocks.get(currentIndex + 1);
-            Integer tempOrder = block.getSortOrder();
-            block.setSortOrder(nextBlock.getSortOrder());
-            nextBlock.setSortOrder(tempOrder);
-            contentBlockRepository.save(block);
-            contentBlockRepository.save(nextBlock);
-        }
+        // Sort positions can have gaps after deletion. Both entities are managed in this transaction.
+        findNeighbor.apply(pageId, order).ifPresent(neighbor -> {
+            block.setSortOrder(neighbor.getSortOrder());
+            neighbor.setSortOrder(order);
+        });
+        return pageId;
     }
 }

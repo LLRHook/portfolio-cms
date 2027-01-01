@@ -7,13 +7,14 @@ import com.portfolio.cms.domain.PageTemplate;
 import com.portfolio.cms.domain.User;
 import com.portfolio.cms.repository.PageRepository;
 import com.portfolio.cms.repository.UserRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.CommandLineRunner;
+import org.springframework.beans.factory.SmartInitializingSingleton;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,16 +22,22 @@ import java.util.Map;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class DataInitializer implements CommandLineRunner {
+public class DataInitializer implements SmartInitializingSingleton {
 
     private final PageRepository pageRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper objectMapper;
 
+    @Value("${cms.admin.password:}")
+    private String initialPassword;
+
+    // Finish seeding before the embedded server starts accepting requests.
     @Override
-    public void run(String... args) {
-        createDefaultUser();
+    public void afterSingletonsInstantiated() {
+        if (!initialPassword.isBlank()) {
+            createDefaultUser();
+        }
 
         if (pageRepository.count() == 0) {
             log.info("Initializing sample data...");
@@ -45,11 +52,10 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepository.findByUsername("admin").isEmpty()) {
             User admin = User.builder()
                     .username("admin")
-                    .password(passwordEncoder.encode("admin"))
+                    .password(passwordEncoder.encode(initialPassword))
                     .role("ADMIN")
                     .build();
             userRepository.save(admin);
-            log.info("Default admin user created (username: admin, password: admin)");
         }
     }
 
@@ -506,7 +512,7 @@ public class DataInitializer implements CommandLineRunner {
     private String toJson(Map<String, String> map) {
         try {
             return objectMapper.writeValueAsString(map);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "{}";
         }
     }

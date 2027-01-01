@@ -8,7 +8,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "content_blocks")
+@Table(name = "content_blocks", indexes =
+        @Index(name = "idx_block_page_order", columnList = "page_id, sort_order"))
 @Getter
 @Setter
 @NoArgsConstructor

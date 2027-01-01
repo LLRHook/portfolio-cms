@@ -4,23 +4,24 @@ import com.portfolio.cms.domain.ContentBlock;
 import com.portfolio.cms.domain.Page;
 import com.portfolio.cms.exception.PageNotFoundException;
 import com.portfolio.cms.service.PageService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @Controller
 @RequiredArgsConstructor
 public class PublicPageController {
+
+    private static final TypeReference<Map<String, Object>> BLOCK_CONTENT = new TypeReference<>() {};
 
     private final PageService pageService;
     private final ObjectMapper objectMapper;
@@ -52,7 +53,7 @@ public class PublicPageController {
     private List<Map<String, Object>> prepareBlocks(List<ContentBlock> blocks) {
         return blocks.stream()
                 .map(this::blockToMap)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private Map<String, Object> blockToMap(ContentBlock block) {
@@ -64,12 +65,11 @@ public class PublicPageController {
         // Parse JSON content
         if (block.getContent() != null && !block.getContent().isEmpty()) {
             try {
-                Map<String, Object> content = objectMapper.readValue(
-                        block.getContent(),
-                        new TypeReference<Map<String, Object>>() {}
-                );
-                map.putAll(content);
-            } catch (JsonProcessingException e) {
+                var content = objectMapper.readValue(block.getContent(), BLOCK_CONTENT);
+                if (content != null) {
+                    map.putAll(content);
+                }
+            } catch (JacksonException e) {
                 // If not valid JSON, just put the raw content
                 map.put("content", block.getContent());
             }
