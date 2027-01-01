@@ -39,24 +39,11 @@
     <p th:if="${live != null and comparison.changes.isEmpty()}" class="empty-library">
         The working copy matches the live page. Edit a block or change the page settings to begin.
     </p>
-    <div class="differences" th:unless="${comparison.changes.isEmpty()}">
-        <div class="compare-labels" aria-hidden="true"><span>Live</span><span>Draft</span></div>
-        <section class="difference" th:each="change : ${comparison.changes}">
-            <h3 th:text="${change.label}">Field</h3>
-            <div class="compare-fields">
-                <div>
-                    <span class="field-version">Live</span>
-                    <p th:classappend="${change.before.isEmpty()} ? 'empty-field'"
-                       th:text="${change.before.isEmpty() ? 'Empty' : change.before}"></p>
-                </div>
-                <div>
-                    <span class="field-version">Draft</span>
-                    <p th:classappend="${change.after.isEmpty()} ? 'empty-field'"
-                       th:text="${change.after.isEmpty() ? 'Empty' : change.after}"></p>
-                </div>
-            </div>
-        </section>
-    </div>
+    <p th:if="${live != null and !comparison.changes.isEmpty()}" class="history-explainer">
+        Publishing keeps the previous live page in
+        <a th:href="@{/admin/pages/{id}/history(id=${live.id})}">version history</a>.
+    </p>
+    <th:block th:replace="~{admin/pages/differences :: fields(${comparison}, 'Draft')}"></th:block>
 
     <div class="review-bottom">
         <p>Blocks are compared by position. Moving one can change several rows.</p>

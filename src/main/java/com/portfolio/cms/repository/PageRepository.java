@@ -50,6 +50,10 @@ public interface PageRepository extends JpaRepository<Page, Long> {
     @Query("select p from Page p where p.id = :id")
     Optional<Page> lockPage(@Param("id") Long id);
 
+    @Modifying
+    @Query("delete from Page p where p.id = :id and p.revision = :revision")
+    int removeLockedPage(@Param("id") Long id, @Param("revision") long revision);
+
     // A block edit also invalidates a comparison which is open in another tab.
     @Modifying
     @Query("update Page p set p.revision = p.revision + 1, p.updatedAt = local datetime where p.id = :id")

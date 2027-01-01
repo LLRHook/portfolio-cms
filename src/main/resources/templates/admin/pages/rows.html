@@ -32,6 +32,8 @@
                    th:href="@{/admin/pages/{id}/review(id=${work.id})}">Review</a>
                 <a th:if="${page.published}" class="btn btn-outline-secondary"
                    th:href="@{'/' + ${page.slug}}" target="_blank" rel="noopener">View live</a>
+                <a th:if="${page.published}" class="btn btn-outline-secondary"
+                   th:href="@{/admin/pages/{id}/history(id=${page.id})}">History</a>
                 <details class="page-tools">
                     <summary>Manage</summary>
                     <div>
@@ -40,7 +42,7 @@
                         <a th:if="${page.published}" th:href="@{/admin/pages/{id}/blocks(id=${page.id})}">Live blocks</a>
                         <span th:if="${copy != null}">Review the draft to discard it.</span>
                         <form th:if="${copy == null}" th:action="@{/admin/pages/{id}/delete(id=${page.id})}"
-                              method="post" data-confirm="Delete this page and all its blocks?">
+                              method="post" data-confirm="Delete this page, its blocks and all saved versions?">
                             <button type="submit" class="btn btn-outline-danger btn-sm">Delete page</button>
                         </form>
                     </div>

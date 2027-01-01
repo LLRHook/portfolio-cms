@@ -27,7 +27,19 @@ Build a small portfolio in a browser. Work on a private copy, preview the comple
 4. Use **Preview** to see the actual page template. The draft and the comparison require an editor sign-in. The public page stays unchanged.
 5. Choose **Review**. Compare the live and draft fields by block position. Publish or discard the working copy. If another tab made a change after the review, reopen the comparison first.
 
-There is one shared working copy per published page. Editors can still use **Manage → Live settings** or **Live blocks** for immediate updates. Those actions affect visitors right away. Publishing replaces the previous content in a transaction. Keep a separate backup when you need version history.
+There is one shared working copy per published page. Editors can still use **Manage → Live settings** or **Live blocks** for immediate updates. Those actions affect visitors right away. Use **History → Save current version** before changing a live page directly.
+
+## Recover a published page
+
+1. On **Pages**, open **History** beside a live page. Each time you publish a replacement draft, the editor saves the previous live settings and ordered blocks in the same transaction. The first publication has no earlier copy.
+2. To save the current page manually, choose **Save current version**. Saving the same revision twice keeps one copy. The list shows twelve entries at a time, newest first. Times use the server clock.
+3. Choose **Compare** beside a saved version. Check changes to the address, title, layout, menu label, description and individual block fields. A matching version has no restore button.
+4. Choose **Restore as draft**. The public page keeps its current contents. If a working copy already exists, review that draft first. A stale comparison cannot overwrite a newer edit. If another page uses the old address, change the proposed address in draft settings.
+5. Edit or preview the restored draft. Review and publish it to replace the current page, or discard it. Publishing the restored version saves the outgoing page too.
+
+History is private to the editor. Live block edits and settings edits are immediate and do not automatically save a copy of each change. History starts when you save a version or publish a replacement with this build. Older edits cannot be recovered retroactively.
+
+Saved versions use the same database as the site. They remain until the page is deleted. Deleting the page removes its saved versions and blocks. The default sample loses all changes when stopped. Use the optional store profile to keep edits across restarts, and keep a separate database backup.
 
 ## Quick Start
 
@@ -153,9 +165,15 @@ server on a random loopback port.
   query, even when the block list is empty. A separate menu query runs on the
   first read and after committed changes to the public navigation.
 - With 0, 1, 100 and 1,000 synthetic blocks the H2 integration tests used
-  four statements to start a draft, two for comparison and seven to publish
-  unchanged metadata. The copy uses a database-side insert and select. Block IDs
-  are independent so a stale block form cannot edit the replacement.
+  four statements to start a draft, two for comparison and nine to publish
+  unchanged metadata including the archive. The last operation loads two page
+  entities and copies the blocks in SQL.
+- Listing history and comparing a saved version each use three statements.
+  Restoring a version with 0, 1 or 1,000 blocks uses five statements and loads
+  two entities. Independent block IDs keep old edit forms from changing a copy.
+- Removing a page and its history uses four statements and loads one page.
+  The original entity cascade prepared 1,004 statements for 1,000 live blocks.
+  An active draft still prevents removal.
 - Each saved block renders one matching fragment, including on the first visit.
 - Moving a block uses the page and sort order index to find one neighbor across
   gaps. A swap loads two blocks even on a 100-block page.

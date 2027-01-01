@@ -120,7 +120,12 @@ public class PageService {
         Page page = pageRepository.lockPage(id).orElseThrow(() -> new PageNotFoundException(id));
         requireNoDraft(id);
         if (page.getPublished()) navigation.changed();
-        pageRepository.delete(page);
+        // The page lock serializes block edits. Let the database remove the
+        // saved versions without materializing every block in the session.
+        contentBlockRepository.clearBlocks(id);
+        if (pageRepository.removeLockedPage(id, page.getRevision()) != 1) {
+            throw new EditorialConflict("The page changed. Refresh before removing it.");
+        }
     }
 
     private void requireNoDraft(Long id) {
