@@ -39,6 +39,23 @@ public class Page {
     @Builder.Default
     private Boolean published = true;
 
+    @Column(length = 48)
+    private String navigationLabel;
+
+    @Version
+    private long revision;
+
+    // A working copy has its own blocks and a reserved internal slug. Normal
+    // unpublished pages keep their unique public slug and have no draftOfId.
+    @Column(unique = true)
+    private Long draftOfId;
+
+    private String proposedSlug;
+
+    public String getEditorSlug() {
+        return draftOfId == null ? slug : proposedSlug;
+    }
+
     @OneToMany(mappedBy = "page", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("sortOrder ASC")
     @Builder.Default

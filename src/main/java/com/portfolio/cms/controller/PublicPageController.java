@@ -4,6 +4,7 @@ import com.portfolio.cms.domain.ContentBlock;
 import com.portfolio.cms.domain.Page;
 import com.portfolio.cms.exception.PageNotFoundException;
 import com.portfolio.cms.service.PageService;
+import com.portfolio.cms.service.SiteNavigation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,10 +26,11 @@ public class PublicPageController {
 
     private final PageService pageService;
     private final ObjectMapper objectMapper;
+    private final SiteNavigation navigation;
 
     @GetMapping("/")
     public String home() {
-        return "redirect:/home";
+        return "redirect:/" + navigation.current().home();
     }
 
     @GetMapping("/{slug}")
@@ -44,7 +46,18 @@ public class PublicPageController {
         Page page = pageService.findPublishedBySlug(slug)
                 .orElseThrow(() -> new PageNotFoundException(slug));
 
+        return render(page, model);
+    }
+
+    @GetMapping("/admin/pages/{id}/preview")
+    public String preview(@PathVariable Long id, Model model) {
+        model.addAttribute("preview", true);
+        return render(pageService.preview(id), model);
+    }
+
+    private String render(Page page, Model model) {
         model.addAttribute("page", page);
+        model.addAttribute("menu", navigation.current().links());
         model.addAttribute("blocks", prepareBlocks(page.getContentBlocks()));
 
         return page.getTemplate().getTemplatePath();

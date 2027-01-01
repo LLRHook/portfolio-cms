@@ -1,14 +1,14 @@
 # Portfolio CMS
 
-A lightweight Content Management System built with Java Spring Boot and Thymeleaf, demonstrating CMS/templating skills.
+Build a small portfolio in a browser. Work on a private copy, preview the complete page and compare individual fields with the published version before replacing it. The sample site, artwork, templates and Bootstrap assets run from the packaged JAR.
 
 ## Tech Stack
 
 - **Backend:** Java 21, Spring Boot 4.2.1
 - **Templating:** Thymeleaf with Layout Dialect
 - **Styling:** Bootstrap 5
-- **Database:** H2 (in-memory)
-- **Build:** Maven
+- **Database:** H2 in memory or an opt-in file for local editing
+- **Build:** Maven 3.10.3 via the wrapper
 - **Container:** Docker
 
 ## Features
@@ -18,6 +18,16 @@ A lightweight Content Management System built with Java Spring Boot and Thymelea
 - **Template System:** Multiple page templates (Default, Full Width, Landing)
 - **Admin Dashboard:** Full CRUD interface for managing content
 - **Block Reordering:** Drag-free reordering with up/down controls
+
+## Try an edit
+
+1. Open **Pages** and choose **Start draft** on an existing page. Returning editors resume the same working copy. New pages start as drafts.
+2. Open **Settings** to edit the title, address, template, menu label and description. A blank menu label keeps a published page reachable by URL. The site root points to `/home` or, when that address is missing, the first listed page.
+3. Open **Edit blocks** to add, edit or move a section. Image fields accept site-relative paths like `/images/workbench.svg`. External image addresses still require network access.
+4. Use **Preview** to see the actual page template. The draft and the comparison require an editor sign-in. The public page stays unchanged.
+5. Choose **Review**. Compare the live and draft fields by block position. Publish or discard the working copy. If another tab made a change after the review, reopen the comparison first.
+
+There is one shared working copy per published page. Editors can still use **Manage → Live settings** or **Live blocks** for immediate updates. Those actions affect visitors right away. Publishing replaces the previous content in a transaction. Keep a separate backup when you need version history.
 
 ## Quick Start
 
@@ -48,7 +58,7 @@ administrator keeps their password. The setting only initializes a missing accou
 
 ```bash
 # Build and run
-docker-compose up --build
+docker compose up --build
 
 # Or manually
 docker build -t portfolio-cms .
@@ -56,6 +66,20 @@ docker run -p 127.0.0.1:8080:8080 portfolio-cms
 ```
 
 For an editable Docker demo, pass an existing environment variable with `docker run -e CMS_ADMIN_PASSWORD`. The Compose configuration also forwards it when set.
+
+### Retain local edits
+
+The optional `store` profile uses `./data/portfolio.mv.db` in the working directory. Run only one instance against each database. Choose an empty directory for your first local project. Keep the editor password setting private. Removing that setting later does not remove the existing account.
+
+```bash
+./mvnw clean package
+java -jar target/portfolio-cms-1.0.0-SNAPSHOT.jar --spring.profiles.active=store --server.address=127.0.0.1
+
+# Or retain the data in a named Docker volume.
+docker compose -f docker-compose.yml -f docker-compose.store.yml up --build
+```
+
+Stop the process or Compose stack before copying the database for backup. Keep the named volume when stopping Compose. The file profile uses Hibernate schema updates for a single local editor. Back up before changing application versions. It has no managed production migration process.
 
 ## URLs
 
@@ -106,10 +130,10 @@ src/main/
 
 ### Prerequisites
 - Java 21+
-- Maven 3.9+ (or use included wrapper)
+- The included Maven wrapper and network access on the first build
 
 ### Database
-The application uses H2 in-memory database. Data is reset on restart.
+The default is an in-memory database. Use the file profile above for edits you want to keep.
 
 The default and Docker profiles keep the H2 console disabled and cache parsed
 Thymeleaf templates. For local development only, run
@@ -122,16 +146,24 @@ templates and enables the H2 console at `/h2-console`.
 ### Tests and query costs
 
 Run `./mvnw test` with JDK 21 (Windows `mvnw.cmd test`). The tests use synthetic
-in-memory H2 records and MockMvc. No listening server is required.
+in-memory H2 records and MockMvc. The startup test also launches the embedded
+server on a random loopback port.
 
 - Public slug requests fetch a published page and its ordered blocks in one
-  query, even when the block list is empty. The view needs no live JPA session.
+  query, even when the block list is empty. A separate menu query runs on the
+  first read and after committed changes to the public navigation.
+- With 0, 1, 100 and 1,000 synthetic blocks the H2 integration tests used
+  four statements to start a draft, two for comparison and seven to publish
+  unchanged metadata. The copy uses a database-side insert and select. Block IDs
+  are independent so a stale block form cannot edit the replacement.
+- Each saved block renders one matching fragment, including on the first visit.
 - Moving a block uses the page and sort order index to find one neighbor across
   gaps. A swap loads two blocks even on a 100-block page.
 - Profile tests check the console settings, frame headers and admin protection.
 
 ### Sample Data
-On startup, the application creates sample pages:
+A fresh installation without any pages or editors creates three samples.
+Set `CMS_SAMPLES_ENABLED=false` to start empty.
 - `/home` - Landing page with hero and intro
 - `/about` - About page with skills
 - `/portfolio` - Portfolio page with projects

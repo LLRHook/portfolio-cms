@@ -24,7 +24,7 @@ class SecurityProfilesTest {
     static class WebConfig {}
 
     @ParameterizedTest
-    @ValueSource(strings = {"default", "docker", "dev"})
+    @ValueSource(strings = {"default", "docker", "dev", "store"})
     void onlyDevEnablesTheConsoleAndItsFramePolicy(String profile) throws Exception {
         try (var context = new AnnotationConfigWebApplicationContext()) {
             context.setServletContext(new MockServletContext());
@@ -47,6 +47,9 @@ class SecurityProfilesTest {
             mvc.perform(get("/admin/pages"))
                     .andExpect(redirectedUrl("/login"))
                     .andExpect(header().string("X-Frame-Options", "DENY"));
+            mvc.perform(get("/admin/pages/1/preview")).andExpect(redirectedUrl("/login"));
+            mvc.perform(get("/admin/pages/1/review")).andExpect(redirectedUrl("/login"));
+            mvc.perform(post("/admin/pages/1/publish")).andExpect(status().isForbidden());
             mvc.perform(post("/admin/pages")).andExpect(status().isForbidden());
         }
     }

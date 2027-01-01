@@ -32,14 +32,19 @@ public class DataInitializer implements SmartInitializingSingleton {
     @Value("${cms.admin.password:}")
     private String initialPassword;
 
+    @Value("${cms.samples.enabled:true}")
+    private boolean seedSamples;
+
     // Finish seeding before the embedded server starts accepting requests.
     @Override
     public void afterSingletonsInstantiated() {
+        // An existing editor may have deliberately removed all sample pages.
+        boolean fresh = seedSamples && pageRepository.count() == 0 && userRepository.count() == 0;
         if (!initialPassword.isBlank()) {
             createDefaultUser();
         }
 
-        if (pageRepository.count() == 0) {
+        if (fresh) {
             log.info("Initializing sample data...");
             createHomePage();
             createAboutPage();
@@ -62,6 +67,7 @@ public class DataInitializer implements SmartInitializingSingleton {
     private void createHomePage() {
         Page home = Page.builder()
                 .slug("home")
+                .navigationLabel("Home")
                 .title("Home")
                 .template(PageTemplate.LANDING)
                 .metaDescription("Welcome to my professional portfolio - Full-Stack Developer")
@@ -164,6 +170,7 @@ public class DataInitializer implements SmartInitializingSingleton {
     private void createAboutPage() {
         Page about = Page.builder()
                 .slug("about")
+                .navigationLabel("About")
                 .title("About Me")
                 .template(PageTemplate.DEFAULT)
                 .metaDescription("Learn more about my background, skills, and experience as a developer")
@@ -288,6 +295,7 @@ public class DataInitializer implements SmartInitializingSingleton {
     private void createPortfolioPage() {
         Page portfolio = Page.builder()
                 .slug("portfolio")
+                .navigationLabel("Portfolio")
                 .title("Portfolio")
                 .template(PageTemplate.FULL_WIDTH)
                 .metaDescription("Explore my portfolio of web development projects")

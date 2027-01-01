@@ -4,20 +4,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Create modal HTML and append to body
     var modalHtml =
-        '<div class="modal fade" id="confirmModal" tabindex="-1">' +
+        '<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage">' +
             '<div class="modal-dialog modal-dialog-centered">' +
                 '<div class="modal-content">' +
                     '<div class="modal-header border-0">' +
-                        '<h5 class="modal-title">' +
-                            '<i class="bi bi-exclamation-triangle text-warning me-2"></i>Confirm Action' +
-                        '</h5>' +
-                        '<button type="button" class="btn-close" data-bs-dismiss="modal"></button>' +
+                        '<h2 class="modal-title fs-5" id="confirmModalTitle">' +
+                            '<i class="bi bi-exclamation-triangle text-warning me-2" aria-hidden="true"></i>Confirm Action' +
+                        '</h2>' +
+                        '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>' +
                     '</div>' +
                     '<div class="modal-body" id="confirmModalMessage"></div>' +
                     '<div class="modal-footer border-0">' +
                         '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>' +
                         '<button type="button" class="btn btn-danger" id="confirmModalYes">' +
-                            '<i class="bi bi-check-lg me-1"></i>Yes, Delete' +
+                            '<i class="bi bi-check-lg me-1" aria-hidden="true"></i>Yes, Delete' +
                         '</button>' +
                     '</div>' +
                 '</div>' +
@@ -41,7 +41,8 @@ document.addEventListener('DOMContentLoaded', function() {
             pendingForm = form;
             var message = form.getAttribute('data-confirm');
             document.getElementById('confirmModalMessage').textContent = message;
-            confirmModal.show();
+            document.getElementById('confirmModalYes').textContent = form.dataset.submit || 'Delete';
+            confirmModal.show(form.querySelector('button'));
         });
     });
 });

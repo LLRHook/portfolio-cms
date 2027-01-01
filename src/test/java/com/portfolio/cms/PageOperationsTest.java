@@ -7,6 +7,8 @@ import com.portfolio.cms.domain.Page;
 import com.portfolio.cms.domain.PageTemplate;
 import com.portfolio.cms.repository.PageRepository;
 import com.portfolio.cms.service.PageService;
+import com.portfolio.cms.service.PublishingService;
+import com.portfolio.cms.service.SiteNavigation;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
@@ -39,10 +41,11 @@ class PageOperationsTest {
 
     @Configuration
     @EnableAutoConfiguration
-    @Import({PageService.class, PublicPageController.class})
+    @Import({PageService.class, PublicPageController.class, PublishingService.class, SiteNavigation.class})
     static class Config {}
 
     @Autowired PageRepository pages;
+    @Autowired SiteNavigation navigation;
     @Autowired PageService service;
     @Autowired PublicPageController controller;
     @Autowired EntityManagerFactory factory;
@@ -61,6 +64,7 @@ class PageOperationsTest {
     @ValueSource(ints = {0, 4, 100})
     void publishedPageLoadsOrderedBlocksInOneStatement(int size) throws Exception {
         fixture("sample", size);
+        navigation.current(); // Warm the separate navigation projection.
         stats.clear();
         var result = mvc.perform(get("/sample"))
                 .andExpect(status().isOk())

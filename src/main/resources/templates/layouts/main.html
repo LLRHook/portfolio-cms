@@ -14,6 +14,13 @@
     <th:block layout:fragment="head"></th:block>
 </head>
 <body>
+    <aside th:if="${preview == true}" class="preview-strip" aria-label="Editor preview">
+        <strong th:text="${page.published ? 'Published page' : 'Private draft'}">Draft</strong>
+        <span th:text="${'/' + page.editorSlug}">/page</span>
+        <a th:unless="${page.published}" th:href="@{/admin/pages/{id}/review(id=${page.id})}">Review</a>
+        <a th:href="@{/admin/pages/{id}/blocks(id=${page.id})}">Edit blocks</a>
+    </aside>
+
     <!-- Navigation -->
     <th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
 
