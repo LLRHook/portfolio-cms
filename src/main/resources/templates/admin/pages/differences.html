@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="fields(comparison, target)" class="differences" th:unless="${comparison.changes.isEmpty()}">
+        <div class="compare-labels" aria-hidden="true"><span>Live</span><span th:text="${target}">Draft</span></div>
+        <section class="difference" th:each="change : ${comparison.changes}">
+            <h3 th:text="${change.label}">Field</h3>
+            <div class="compare-fields">
+                <div>
+                    <span class="field-version">Live</span>
+                    <p th:classappend="${change.before.isEmpty()} ? 'empty-field'"
+                       th:text="${change.before.isEmpty() ? 'Empty' : change.before}"></p>
+                </div>
+                <div>
+                    <span class="field-version" th:text="${target}">Draft</span>
+                    <p th:classappend="${change.after.isEmpty()} ? 'empty-field'"
+                       th:text="${change.after.isEmpty() ? 'Empty' : change.after}"></p>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

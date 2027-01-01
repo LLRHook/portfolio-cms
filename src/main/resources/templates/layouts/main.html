@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
@@ -7,16 +7,20 @@
     <meta name="description" th:content="${page?.metaDescription ?: 'Portfolio CMS'}">
     <title layout:title-pattern="$CONTENT_TITLE - Portfolio">Portfolio</title>
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <th:block th:replace="~{fragments/assets :: styles}"></th:block>
     <!-- Custom CSS -->
     <link th:href="@{/css/custom.css}" rel="stylesheet">
 
     <th:block layout:fragment="head"></th:block>
 </head>
 <body>
+    <aside th:if="${preview == true}" class="preview-strip" aria-label="Editor preview">
+        <strong th:text="${page.published ? 'Published page' : 'Private draft'}">Draft</strong>
+        <span th:text="${'/' + page.editorSlug}">/page</span>
+        <a th:unless="${page.published}" th:href="@{/admin/pages/{id}/review(id=${page.id})}">Review</a>
+        <a th:href="@{/admin/pages/{id}/blocks(id=${page.id})}">Edit blocks</a>
+    </aside>
+
     <!-- Navigation -->
     <th:block th:replace="~{fragments/navbar :: navbar}"></th:block>
 
@@ -29,7 +33,7 @@
     <th:block th:replace="~{fragments/footer :: footer}"></th:block>
 
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <th:block th:replace="~{fragments/assets :: bootstrap}"></th:block>
 
     <th:block layout:fragment="scripts"></th:block>
 </body>

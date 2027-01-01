@@ -7,13 +7,14 @@ import com.portfolio.cms.domain.PageTemplate;
 import com.portfolio.cms.domain.User;
 import com.portfolio.cms.repository.PageRepository;
 import com.portfolio.cms.repository.UserRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.CommandLineRunner;
+import org.springframework.beans.factory.SmartInitializingSingleton;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -21,18 +22,29 @@ import java.util.Map;
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class DataInitializer implements CommandLineRunner {
+public class DataInitializer implements SmartInitializingSingleton {
 
     private final PageRepository pageRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper objectMapper;
 
-    @Override
-    public void run(String... args) {
-        createDefaultUser();
+    @Value("${cms.admin.password:}")
+    private String initialPassword;
 
-        if (pageRepository.count() == 0) {
+    @Value("${cms.samples.enabled:true}")
+    private boolean seedSamples;
+
+    // Finish seeding before the embedded server starts accepting requests.
+    @Override
+    public void afterSingletonsInstantiated() {
+        // An existing editor may have deliberately removed all sample pages.
+        boolean fresh = seedSamples && pageRepository.count() == 0 && userRepository.count() == 0;
+        if (!initialPassword.isBlank()) {
+            createDefaultUser();
+        }
+
+        if (fresh) {
             log.info("Initializing sample data...");
             createHomePage();
             createAboutPage();
@@ -45,17 +57,17 @@ public class DataInitializer implements CommandLineRunner {
         if (userRepository.findByUsername("admin").isEmpty()) {
             User admin = User.builder()
                     .username("admin")
-                    .password(passwordEncoder.encode("admin"))
+                    .password(passwordEncoder.encode(initialPassword))
                     .role("ADMIN")
                     .build();
             userRepository.save(admin);
-            log.info("Default admin user created (username: admin, password: admin)");
         }
     }
 
     private void createHomePage() {
         Page home = Page.builder()
                 .slug("home")
+                .navigationLabel("Home")
                 .title("Home")
                 .template(PageTemplate.LANDING)
                 .metaDescription("Welcome to my professional portfolio - Full-Stack Developer")
@@ -69,7 +81,7 @@ public class DataInitializer implements CommandLineRunner {
                 .content(toJson(Map.of(
                         "title", "Hi, I'm Victor Ivanov",
                         "subtitle", "Full-Stack Developer crafting elegant solutions with Java, Spring Boot & modern web technologies",
-                        "backgroundImage", "https://picsum.photos/id/1/1920/1080",
+                        "backgroundImage", "/images/grid.svg",
                         "ctaText", "View My Projects",
                         "ctaLink", "/portfolio"
                 )))
@@ -81,9 +93,9 @@ public class DataInitializer implements CommandLineRunner {
                 .page(home)
                 .blockType(BlockType.IMAGE)
                 .content(toJson(Map.of(
-                        "imageUrl", "https://picsum.photos/id/180/1200/600",
+                        "imageUrl", "/images/workbench.svg",
                         "altText", "Modern workspace with code on screen",
-                        "caption", "Clean code, clean workspace, clean solutions"
+                        "caption", "From the data model to the page layout"
                 )))
                 .sortOrder(2)
                 .build();
@@ -158,6 +170,7 @@ public class DataInitializer implements CommandLineRunner {
     private void createAboutPage() {
         Page about = Page.builder()
                 .slug("about")
+                .navigationLabel("About")
                 .title("About Me")
                 .template(PageTemplate.DEFAULT)
                 .metaDescription("Learn more about my background, skills, and experience as a developer")
@@ -171,7 +184,7 @@ public class DataInitializer implements CommandLineRunner {
                 .content(toJson(Map.of(
                         "title", "About Me",
                         "subtitle", "The story behind the code",
-                        "backgroundImage", "https://picsum.photos/id/367/1920/1080"
+                        "backgroundImage", "/images/grid.svg"
                 )))
                 .sortOrder(1)
                 .build();
@@ -181,9 +194,9 @@ public class DataInitializer implements CommandLineRunner {
                 .page(about)
                 .blockType(BlockType.IMAGE)
                 .content(toJson(Map.of(
-                        "imageUrl", "https://picsum.photos/id/338/800/500",
+                        "imageUrl", "/images/workbench.svg",
                         "altText", "Developer workspace",
-                        "caption", "Where the magic happens"
+                        "caption", "A workspace for building and testing interfaces"
                 )))
                 .sortOrder(2)
                 .build();
@@ -282,6 +295,7 @@ public class DataInitializer implements CommandLineRunner {
     private void createPortfolioPage() {
         Page portfolio = Page.builder()
                 .slug("portfolio")
+                .navigationLabel("Portfolio")
                 .title("Portfolio")
                 .template(PageTemplate.FULL_WIDTH)
                 .metaDescription("Explore my portfolio of web development projects")
@@ -295,7 +309,7 @@ public class DataInitializer implements CommandLineRunner {
                 .content(toJson(Map.of(
                         "title", "My Work",
                         "subtitle", "A selection of projects I've built and contributed to",
-                        "backgroundImage", "https://picsum.photos/id/119/1920/1080"
+                        "backgroundImage", "/images/grid.svg"
                 )))
                 .sortOrder(1)
                 .build();
@@ -320,8 +334,8 @@ public class DataInitializer implements CommandLineRunner {
                 .page(portfolio)
                 .blockType(BlockType.IMAGE)
                 .content(toJson(Map.of(
-                        "imageUrl", "https://picsum.photos/id/3/1200/600",
-                        "altText", "E-Commerce Platform Screenshot",
+                        "imageUrl", "/images/store.svg",
+                        "altText", "The checkout moves from a cart through payment to an order",
                         "caption", "Full-featured shopping cart, payment integration, and admin dashboard"
                 )))
                 .sortOrder(3)
@@ -378,9 +392,9 @@ public class DataInitializer implements CommandLineRunner {
                 .page(portfolio)
                 .blockType(BlockType.IMAGE)
                 .content(toJson(Map.of(
-                        "imageUrl", "https://picsum.photos/id/60/1200/600",
-                        "altText", "CMS Dashboard",
-                        "caption", "Intuitive admin interface for managing pages and content blocks"
+                        "imageUrl", "/images/publishing.svg",
+                        "altText", "A draft goes through review before publication",
+                        "caption", "Check the draft against the current page before publishing"
                 )))
                 .sortOrder(6)
                 .build();
@@ -436,9 +450,9 @@ public class DataInitializer implements CommandLineRunner {
                 .page(portfolio)
                 .blockType(BlockType.IMAGE)
                 .content(toJson(Map.of(
-                        "imageUrl", "https://picsum.photos/id/2/1200/600",
-                        "altText", "API Documentation",
-                        "caption", "OpenAPI documentation with interactive testing interface"
+                        "imageUrl", "/images/tasks.svg",
+                        "altText", "A task request is validated before the service responds",
+                        "caption", "The task service checks each request before returning a result"
                 )))
                 .sortOrder(9)
                 .build();
@@ -506,7 +520,7 @@ public class DataInitializer implements CommandLineRunner {
     private String toJson(Map<String, String> map) {
         try {
             return objectMapper.writeValueAsString(map);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "{}";
         }
     }

@@ -1,0 +1,10 @@
+# docker compose -f docker-compose.yml -f docker-compose.store.yml up --build
+services:
+  portfolio-cms:
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,store
+    volumes:
+      - cms_edits:/app/data
+
+volumes:
+  cms_edits:

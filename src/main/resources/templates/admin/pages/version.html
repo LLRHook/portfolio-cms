@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title>Compare saved version</title></head>
+<body>
+<th:block layout:fragment="content">
+    <a class="back-link" th:href="@{/admin/pages/{id}/history(id=${live.id})}">← Version history</a>
+    <header class="page-header">
+        <div>
+            <h1>Compare saved version</h1>
+            <p class="mb-0">
+                <span th:text="${version.title}">Title</span> ·
+                <time th:datetime="${version.savedAt}" th:text="${#temporals.format(version.savedAt, 'dd MMM yyyy · HH:mm:ss')}"></time>
+            </p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{'/' + ${live.slug}}" target="_blank" rel="noopener">View live</a>
+    </header>
+    <div class="review-summary">
+        <div>
+            <h2 th:text="${comparison.changes.isEmpty() ? 'Matches the live page' :
+                    comparison.changes.size() + (comparison.changes.size() == 1 ? ' field differs' : ' fields differ')}">Changes</h2>
+            <p th:text="${comparison.unchangedBlocks + (comparison.unchangedBlocks == 1 ? ' block unchanged' : ' blocks unchanged')}"></p>
+        </div>
+        <a th:if="${draftId != null}" class="btn btn-outline-primary"
+           th:href="@{/admin/pages/{id}/review(id=${draftId})}">Review existing draft</a>
+        <form th:if="${draftId == null and !comparison.changes.isEmpty()}"
+              th:action="@{/admin/pages/{id}/history/{v}/restore(id=${live.id},v=${version.id})}" method="post">
+            <input type="hidden" name="liveRevision" th:value="${live.revision}">
+            <button type="submit" class="btn btn-primary">Restore as draft</button>
+        </form>
+    </div>
+    <p class="history-explainer" th:if="${draftId != null}">A draft already exists. Publish or discard it before restoring a saved version.</p>
+    <p class="history-explainer" th:if="${draftId == null and !comparison.changes.isEmpty()}">
+        Restoring creates a private draft. You can edit and preview it before publishing. The live page stays unchanged.
+    </p>
+    <th:block th:replace="~{admin/pages/differences :: fields(${comparison}, 'Saved version')}"></th:block>
+</th:block>
+</body>
+</html>

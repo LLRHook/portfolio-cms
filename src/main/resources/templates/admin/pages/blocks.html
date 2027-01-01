@@ -7,39 +7,45 @@
 </head>
 <body>
     <th:block layout:fragment="content">
-        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+        <a class="back-link" th:href="@{/admin/pages}">← All pages</a>
+        <header class="page-header">
             <div>
-                <h1 class="h2">Content Blocks</h1>
-                <p class="text-muted mb-0">Page: <strong th:text="${page.title}">Page Title</strong></p>
+                <h1 th:text="${page.title}">Page</h1>
+                <div class="subline">
+                    <span th:if="${page.published}" class="state-live">Live</span>
+                    <span th:unless="${page.published}" class="state-draft">Draft</span>
+                    <span th:text="${'/' + page.editorSlug}">Address</span>
+                </div>
             </div>
-            <div class="btn-group">
-                <a th:href="@{/admin/pages/{id}/edit(id=${page.id})}" class="btn btn-outline-secondary">
-                    <i class="bi bi-pencil"></i> Edit Page
-                </a>
-                <a th:href="@{'/' + ${page.slug}}" target="_blank" class="btn btn-outline-info">
-                    <i class="bi bi-eye"></i> Preview
-                </a>
-                <a th:href="@{/admin/pages}" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> Back
-                </a>
+            <div class="page-actions">
+                <a th:href="@{/admin/pages/{id}/edit(id=${page.id})}" class="btn btn-outline-secondary">Settings</a>
+                <a th:href="@{/admin/pages/{id}/preview(id=${page.id})}" target="_blank" rel="noopener"
+                   class="btn btn-outline-primary">Preview</a>
+                <a th:unless="${page.published}" th:href="@{/admin/pages/{id}/review(id=${page.id})}"
+                   class="btn btn-primary">Review</a>
             </div>
-        </div>
+        </header>
+        <form th:if="${page.published}" th:action="@{/admin/pages/{id}/draft(id=${page.id})}"
+              method="post" class="intro-note live-notice">
+            <span>Changes here appear on the live page immediately.</span>
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Edit a private draft</button>
+        </form>
 
         <div class="row">
             <!-- Existing Blocks -->
             <div class="col-lg-8">
                 <div class="card mb-4">
                     <div class="card-header">
-                        <h5 class="mb-0">Current Blocks</h5>
+                        <h5 class="mb-0">Content blocks</h5>
                     </div>
                     <div class="card-body">
                         <div th:if="${#lists.isEmpty(blocks)}" class="text-muted text-center py-4">
-                            <i class="bi bi-grid-3x3 fs-1 d-block mb-3"></i>
-                            No content blocks yet. Add one using the form on the right.
+                            <i class="bi bi-grid-3x3 fs-1 d-block mb-3" aria-hidden="true"></i>
+                            Use the block form to add your first section.
                         </div>
                         <div th:unless="${#lists.isEmpty(blocks)}" class="list-group">
-                            <div th:each="block, iterStat : ${blocks}" class="list-group-item">
-                                <div class="d-flex justify-content-between align-items-center">
+                            <div th:each="block, iterStat : ${blocks}" class="list-group-item block-entry">
+                                <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
                                     <div class="d-flex align-items-center">
                                         <span class="badge bg-secondary me-3" th:text="${block.sortOrder}">#</span>
                                         <div>
@@ -52,26 +58,26 @@
                                         <!-- Move Up -->
                                         <form th:action="@{/admin/blocks/{id}/move-up(id=${block.id})}" method="post" class="d-inline">
                                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                                            <button type="submit" class="btn btn-outline-secondary" th:disabled="${iterStat.first}" title="Move Up">
-                                                <i class="bi bi-arrow-up"></i>
+                                            <button type="submit" class="btn btn-outline-secondary" th:disabled="${iterStat.first}" title="Move Up" aria-label="Move block up">
+                                                <i class="bi bi-arrow-up" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                         <!-- Move Down -->
                                         <form th:action="@{/admin/blocks/{id}/move-down(id=${block.id})}" method="post" class="d-inline">
                                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                                            <button type="submit" class="btn btn-outline-secondary" th:disabled="${iterStat.last}" title="Move Down">
-                                                <i class="bi bi-arrow-down"></i>
+                                            <button type="submit" class="btn btn-outline-secondary" th:disabled="${iterStat.last}" title="Move Down" aria-label="Move block down">
+                                                <i class="bi bi-arrow-down" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                         <!-- Edit -->
-                                        <a th:href="@{/admin/blocks/{id}/edit(id=${block.id})}" class="btn btn-outline-primary" title="Edit">
-                                            <i class="bi bi-pencil"></i>
+                                        <a th:href="@{/admin/blocks/{id}/edit(id=${block.id})}" class="btn btn-outline-primary" title="Edit" aria-label="Edit block">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
                                         </a>
                                         <!-- Delete -->
                                         <form th:action="@{/admin/blocks/{id}/delete(id=${block.id})}" method="post" class="d-inline" data-confirm="Delete this block?">
                                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                                            <button type="submit" class="btn btn-outline-danger" title="Delete">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="submit" class="btn btn-outline-danger" title="Delete" aria-label="Delete block">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     </div>
@@ -113,7 +119,7 @@
                                 </div>
                                 <div class="mb-3">
                                     <label for="backgroundImage" class="form-label">Background Image URL</label>
-                                    <input type="url" class="form-control" id="backgroundImage" name="backgroundImage">
+                                    <input type="text" placeholder="/images/… or https://…" class="form-control" id="backgroundImage" name="backgroundImage">
                                 </div>
                                 <div class="mb-3">
                                     <label for="ctaText" class="form-label">Button Text</label>
@@ -138,7 +144,7 @@
                             <div id="imageFields" class="block-fields" style="display: none;">
                                 <div class="mb-3">
                                     <label for="imageUrl" class="form-label">Image URL</label>
-                                    <input type="url" class="form-control" id="imageUrl" name="imageUrl">
+                                    <input type="text" placeholder="/images/… or https://…" class="form-control" id="imageUrl" name="imageUrl">
                                 </div>
                                 <div class="mb-3">
                                     <label for="altText" class="form-label">Alt Text</label>
@@ -151,7 +157,7 @@
                             </div>
 
                             <button type="submit" class="btn btn-primary w-100" id="submitBtn" disabled>
-                                <i class="bi bi-plus-lg"></i> Add Block
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Block
                             </button>
                         </form>
                     </div>

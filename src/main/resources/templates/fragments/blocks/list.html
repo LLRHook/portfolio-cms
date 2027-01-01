@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:fragment="render(blocks)">
+    <!-- th:replace runs before th:case on the same element. Keep them nested. -->
+    <th:block th:each="block : ${blocks}" th:switch="${block.type}">
+        <th:block th:case="'HERO'">
+            <th:block th:replace="~{fragments/blocks/hero :: render(${block})}"></th:block>
+        </th:block>
+        <th:block th:case="'TEXT'">
+            <th:block th:replace="~{fragments/blocks/text :: render(${block})}"></th:block>
+        </th:block>
+        <th:block th:case="'IMAGE'">
+            <th:block th:replace="~{fragments/blocks/image :: render(${block})}"></th:block>
+        </th:block>
+    </th:block>
+</th:block>
+</html>

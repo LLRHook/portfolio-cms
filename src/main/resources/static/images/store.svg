@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="896" height="314" viewBox="0 0 896 314" font-family="system-ui,sans-serif">
+  <title>Online store</title>
+  <rect width="896" height="314" fill="#d8f0e4"/>
+  <path stroke="#1d685c" fill="none" stroke-width="4" d="M272 178h42l-11-11m11 11-11 11m276-11h42l-11-11m11 11-11 11"/>
+  <g fill="#1d685c" text-anchor="middle" font-size="29" font-weight="600">
+    <text x="448" y="67">Online store</text>
+    <rect x="48" y="119" width="217" height="118" rx="14" fill="white"/>
+    <rect x="337" y="119" width="224" height="118" rx="14" fill="white"/>
+    <rect x="632" y="119" width="217" height="118" rx="14"/>
+    <text x="156" y="188">Cart</text>
+    <text x="448" y="188">Payment</text>
+    <text x="741" y="188" fill="white">Order</text>
+  </g>
+</svg>

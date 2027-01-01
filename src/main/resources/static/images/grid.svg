@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="1" y2="1">
+      <stop stop-color="#183567"/><stop offset=".55" stop-color="#102944"/><stop offset="1" stop-color="#0c544f"/>
+    </linearGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+      <path d="M42 0H0V42" stroke="#9ebeff" stroke-width="1.25" opacity=".23"/>
+      <circle r="1.7" fill="#bedafe" opacity=".56"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v760H0z"/>
+  <path fill="url(#grid)" d="M0 0h1600v760H0z"/>
+  <g stroke="#70ecde" stroke-width="1.5" opacity=".63" transform="translate(1495 460)">
+    <circle r="251"/><circle r="322"/><circle r="408"/><circle r="475"/>
+    <path d="m-322 0 322-322 322 322-322 322zM-475 0H0V-475"/>
+    <g fill="#61ebd8"><circle cx="-251" r="9"/><circle cy="-322" r="9"/><circle r="9"/></g>
+  </g>
+  <g stroke="#92bafa" stroke-width="2" opacity=".67">
+    <path d="M-10 156h234v234h-234zm0 411L390 167M224 0v760M0 390h456"/>
+    <circle cx="98" cy="390" r="126"/><circle cx="98" cy="390" r="224"/>
+    <path d="m274 240 21-21m0 21-21-21M51 493l29-29m0 29-29-29" stroke-width="5"/>
+    <circle cx="224" cy="390" r="9" fill="#c1d5ff"/>
+  </g>
+</svg>

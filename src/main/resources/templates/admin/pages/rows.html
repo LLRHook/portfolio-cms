@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="list">
+    <div th:if="${#lists.isEmpty(pages)}" class="empty-library">
+        <p>There are no pages yet.</p>
+        <a th:href="@{/admin/pages/new}" class="btn btn-primary">Create the first draft</a>
+    </div>
+    <ul th:unless="${#lists.isEmpty(pages)}" class="page-library list-unstyled">
+        <li th:each="page : ${pages}" th:with="copy=${drafts[page.id]}, work=${page.published ? copy : page}"
+            th:attr="data-slug=${page.slug}">
+            <div class="page-title">
+                <h2 th:text="${page.title}">Page</h2>
+                <div class="subline">
+                    <span th:if="${page.published}" class="state-live">Live</span>
+                    <span th:if="${work != null}" class="state-draft">Draft</span>
+                    <span th:text="${'/' + page.slug}">/page</span>
+                    <span th:text="${page.template.displayName}">Template</span>
+                </div>
+                <div class="revision-title" th:if="${copy != null and copy.title != page.title}">
+                    Draft title <strong th:text="${copy.title}">Revised</strong>
+                </div>
+            </div>
+            <div class="page-actions">
+                <form th:if="${page.published and copy == null}"
+                      th:action="@{/admin/pages/{id}/draft(id=${page.id})}" method="post">
+                    <button type="submit" class="btn btn-primary">Start draft</button>
+                </form>
+                <a th:if="${work != null}" class="btn btn-primary"
+                   th:href="@{/admin/pages/{id}/blocks(id=${work.id})}">Edit draft</a>
+                <a th:if="${work != null}" class="btn btn-outline-primary"
+                   th:href="@{/admin/pages/{id}/review(id=${work.id})}">Review</a>
+                <a th:if="${page.published}" class="btn btn-outline-secondary"
+                   th:href="@{'/' + ${page.slug}}" target="_blank" rel="noopener">View live</a>
+                <a th:if="${page.published}" class="btn btn-outline-secondary"
+                   th:href="@{/admin/pages/{id}/history(id=${page.id})}">History</a>
+                <details class="page-tools">
+                    <summary>Manage</summary>
+                    <div>
+                        <a th:href="@{/admin/pages/{id}/edit(id=${page.id})}"
+                           th:text="${page.published ? 'Live settings' : 'Draft settings'}">Settings</a>
+                        <a th:if="${page.published}" th:href="@{/admin/pages/{id}/blocks(id=${page.id})}">Live blocks</a>
+                        <span th:if="${copy != null}">Review the draft to discard it.</span>
+                        <form th:if="${copy == null}" th:action="@{/admin/pages/{id}/delete(id=${page.id})}"
+                              method="post" data-confirm="Delete this page, its blocks and all saved versions?">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete page</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </li>
+    </ul>
+</div>
+</body>
+</html>

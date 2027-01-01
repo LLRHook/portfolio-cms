@@ -8,13 +8,7 @@
 <body>
     <th:block layout:fragment="content">
         <!-- Full-width layout - no container constraints -->
-        <th:block th:each="block : ${blocks}">
-            <th:block th:switch="${block.type}">
-                <th:block th:case="'HERO'" th:replace="~{fragments/blocks/hero :: render(${block})}"/>
-                <th:block th:case="'TEXT'" th:replace="~{fragments/blocks/text :: render(${block})}"/>
-                <th:block th:case="'IMAGE'" th:replace="~{fragments/blocks/image :: render(${block})}"/>
-            </th:block>
-        </th:block>
+        <th:block th:replace="~{fragments/blocks/list :: render(${blocks})}"></th:block>
     </th:block>
 </body>
 </html>

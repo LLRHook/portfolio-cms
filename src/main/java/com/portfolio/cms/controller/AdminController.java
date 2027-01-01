@@ -4,17 +4,18 @@ import com.portfolio.cms.domain.BlockType;
 import com.portfolio.cms.domain.ContentBlock;
 import com.portfolio.cms.domain.Page;
 import com.portfolio.cms.domain.PageTemplate;
+import com.portfolio.cms.exception.EditorialConflict;
 import com.portfolio.cms.exception.PageNotFoundException;
 import com.portfolio.cms.service.HtmlSanitizer;
 import com.portfolio.cms.service.PageService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -32,8 +33,7 @@ public class AdminController {
 
     @GetMapping
     public String dashboard(Model model) {
-        model.addAttribute("pageCount", pageService.count());
-        model.addAttribute("pages", pageService.findAll());
+        pageList(model);
         return "admin/dashboard";
     }
 
@@ -41,15 +41,28 @@ public class AdminController {
 
     @GetMapping("/pages")
     public String listPages(Model model) {
-        model.addAttribute("pages", pageService.findAll());
+        pageList(model);
         return "admin/pages/list";
+    }
+
+    private void pageList(Model model) {
+        var all = pageService.findAll();
+        var drafts = new HashMap<Long, Page>();
+        var pages = all.stream().filter(page -> page.getDraftOfId() == null).toList();
+        for (Page page : all) {
+            if (page.getDraftOfId() != null) drafts.put(page.getDraftOfId(), page);
+        }
+        model.addAttribute("pageCount", (long) pages.size());
+        model.addAttribute("draftCount", drafts.size() + pages.stream().filter(p -> !p.getPublished()).count());
+        model.addAttribute("pages", pages);
+        model.addAttribute("drafts", drafts);
     }
 
     // Create Page
 
     @GetMapping("/pages/new")
     public String newPageForm(Model model) {
-        model.addAttribute("page", new Page());
+        model.addAttribute("page", Page.builder().published(false).build());
         model.addAttribute("templates", PageTemplate.values());
         model.addAttribute("isNew", true);
         return "admin/pages/form";
@@ -61,6 +74,7 @@ public class AdminController {
             @RequestParam String slug,
             @RequestParam PageTemplate template,
             @RequestParam(required = false) String metaDescription,
+            @RequestParam(required = false) String navigationLabel,
             @RequestParam(required = false, defaultValue = "false") Boolean published,
             RedirectAttributes redirectAttributes) {
 
@@ -69,7 +83,11 @@ public class AdminController {
             return "redirect:/admin/pages/new";
         }
 
-        pageService.create(title, slug, template, metaDescription, published);
+        Page created = pageService.create(title, slug, template, metaDescription, published, navigationLabel);
+        if (!published) {
+            redirectAttributes.addFlashAttribute("success", "Draft created. Add your first block.");
+            return "redirect:/admin/pages/" + created.getId() + "/blocks";
+        }
         redirectAttributes.addFlashAttribute("success", "Page created successfully");
         return "redirect:/admin/pages";
     }
@@ -94,6 +112,7 @@ public class AdminController {
             @RequestParam String slug,
             @RequestParam PageTemplate template,
             @RequestParam(required = false) String metaDescription,
+            @RequestParam(required = false) String navigationLabel,
             @RequestParam(required = false, defaultValue = "false") Boolean published,
             RedirectAttributes redirectAttributes) {
 
@@ -102,9 +121,9 @@ public class AdminController {
             return "redirect:/admin/pages/" + id + "/edit";
         }
 
-        pageService.update(id, title, slug, template, metaDescription, published);
-        redirectAttributes.addFlashAttribute("success", "Page updated successfully");
-        return "redirect:/admin/pages";
+        Page saved = pageService.update(id, title, slug, template, metaDescription, published, navigationLabel);
+        redirectAttributes.addFlashAttribute("success", saved.getPublished() ? "Page updated." : "Draft saved.");
+        return saved.getPublished() ? "redirect:/admin/pages" : "redirect:/admin/pages/" + id + "/blocks";
     }
 
     // Delete Page
@@ -159,7 +178,7 @@ public class AdminController {
     @GetMapping("/blocks/{id}/edit")
     public String editBlockForm(@PathVariable Long id, Model model) {
         ContentBlock block = pageService.findBlockById(id)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + id));
+                .orElseThrow(() -> new EditorialConflict("The block no longer exists. Reload the page."));
 
         model.addAttribute("block", block);
         model.addAttribute("blockTypes", BlockType.values());
@@ -173,7 +192,7 @@ public class AdminController {
                         new TypeReference<Map<String, Object>>() {}
                 );
                 model.addAttribute("blockContent", content);
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 model.addAttribute("blockContent", new HashMap<>());
             }
         } else {
@@ -201,7 +220,7 @@ public class AdminController {
             RedirectAttributes redirectAttributes) {
 
         ContentBlock block = pageService.findBlockById(id)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + id));
+                .orElseThrow(() -> new EditorialConflict("The block no longer exists. Reload the page."));
 
         String content = buildBlockContent(blockType, title, subtitle, backgroundImage,
                 ctaText, ctaLink, htmlContent, imageUrl, altText, caption);
@@ -216,7 +235,7 @@ public class AdminController {
     @PostMapping("/blocks/{id}/delete")
     public String deleteBlock(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         ContentBlock block = pageService.findBlockById(id)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + id));
+                .orElseThrow(() -> new EditorialConflict("The block no longer exists. Reload the page."));
         Long pageId = block.getPage().getId();
 
         pageService.deleteBlock(id);
@@ -227,22 +246,14 @@ public class AdminController {
     // Move Block Up/Down
 
     @PostMapping("/blocks/{id}/move-up")
-    public String moveBlockUp(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        ContentBlock block = pageService.findBlockById(id)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + id));
-        Long pageId = block.getPage().getId();
-
-        pageService.moveBlockUp(id);
+    public String moveBlockUp(@PathVariable Long id) {
+        Long pageId = pageService.moveBlockUp(id);
         return "redirect:/admin/pages/" + pageId + "/blocks";
     }
 
     @PostMapping("/blocks/{id}/move-down")
-    public String moveBlockDown(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        ContentBlock block = pageService.findBlockById(id)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + id));
-        Long pageId = block.getPage().getId();
-
-        pageService.moveBlockDown(id);
+    public String moveBlockDown(@PathVariable Long id) {
+        Long pageId = pageService.moveBlockDown(id);
         return "redirect:/admin/pages/" + pageId + "/blocks";
     }
 
@@ -261,7 +272,8 @@ public class AdminController {
                 String sanitizedBgImage = htmlSanitizer.sanitizeUrl(backgroundImage);
                 if (sanitizedBgImage != null) content.put("backgroundImage", sanitizedBgImage);
                 if (ctaText != null) content.put("ctaText", ctaText);
-                if (ctaLink != null) content.put("ctaLink", ctaLink);
+                String link = htmlSanitizer.sanitizeUrl(ctaLink);
+                if (link != null) content.put("ctaLink", link);
                 break;
             case TEXT:
                 // Sanitize HTML content to prevent XSS
@@ -278,7 +290,7 @@ public class AdminController {
 
         try {
             return objectMapper.writeValueAsString(content);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "{}";
         }
     }

@@ -4,6 +4,7 @@ import com.portfolio.cms.domain.BlockType;
 import com.portfolio.cms.domain.ContentBlock;
 import com.portfolio.cms.domain.Page;
 import com.portfolio.cms.domain.PageTemplate;
+import com.portfolio.cms.exception.EditorialConflict;
 import com.portfolio.cms.exception.PageNotFoundException;
 import com.portfolio.cms.repository.ContentBlockRepository;
 import com.portfolio.cms.repository.PageRepository;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiFunction;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +23,7 @@ public class PageService {
 
     private final PageRepository pageRepository;
     private final ContentBlockRepository contentBlockRepository;
+    private final SiteNavigation navigation;
 
     // Page operations
 
@@ -32,6 +35,11 @@ public class PageService {
     @Transactional(readOnly = true)
     public Optional<Page> findById(Long id) {
         return pageRepository.findById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public Page preview(Long id) {
+        return pageRepository.findWithBlocksById(id).orElseThrow(() -> new PageNotFoundException(id));
     }
 
     @Transactional(readOnly = true)
@@ -49,23 +57,58 @@ public class PageService {
         return pageRepository.count();
     }
 
+    static void validateSlug(String slug) {
+        if (slug == null || !slug.matches("[a-z0-9-]{1,255}")
+                || List.of("admin", "login", "logout", "error").contains(slug)) {
+            throw new EditorialConflict("Use a unique page address with lowercase letters, numbers and hyphens.");
+        }
+    }
+
+    private static String menuLabel(String label) {
+        if (label == null || label.isBlank()) return null;
+        if (label.strip().length() > 48) throw new EditorialConflict("Shorten the menu label to 48 characters.");
+        return label.strip();
+    }
+
     public Page create(String title, String slug, PageTemplate template, String metaDescription, Boolean published) {
+        return create(title, slug, template, metaDescription, published, null);
+    }
+
+    public Page create(String title, String slug, PageTemplate template, String metaDescription, Boolean published,
+                       String navigationLabel) {
+        validateSlug(slug);
         Page page = Page.builder()
                 .title(title)
                 .slug(slug)
                 .template(template)
                 .metaDescription(metaDescription)
                 .published(published)
+                .navigationLabel(menuLabel(navigationLabel))
                 .build();
+        if (page.getPublished()) navigation.changed();
         return pageRepository.save(page);
     }
 
     public Page update(Long id, String title, String slug, PageTemplate template, String metaDescription, Boolean published) {
-        Page page = pageRepository.findById(id)
-                .orElseThrow(() -> new PageNotFoundException(id));
+        return update(id, title, slug, template, metaDescription, published, null);
+    }
 
+    public Page update(Long id, String title, String slug, PageTemplate template, String metaDescription, Boolean published,
+                       String navigationLabel) {
+        validateSlug(slug);
+        Page page = pageRepository.lockPage(id).orElseThrow(() -> new PageNotFoundException(id));
+        if (page.getDraftOfId() != null) {
+            if (Boolean.TRUE.equals(published)) {
+                throw new EditorialConflict("Compare the draft with the current page before publishing.");
+            }
+            page.setProposedSlug(slug);
+        } else {
+            if (page.getPublished() && !published) requireNoDraft(id);
+            page.setSlug(slug);
+        }
+        if (page.getPublished() || published) navigation.changed();
+        if (navigationLabel != null) page.setNavigationLabel(menuLabel(navigationLabel));
         page.setTitle(title);
-        page.setSlug(slug);
         page.setTemplate(template);
         page.setMetaDescription(metaDescription);
         page.setPublished(published);
@@ -74,7 +117,21 @@ public class PageService {
     }
 
     public void delete(Long id) {
-        pageRepository.deleteById(id);
+        Page page = pageRepository.lockPage(id).orElseThrow(() -> new PageNotFoundException(id));
+        requireNoDraft(id);
+        if (page.getPublished()) navigation.changed();
+        // The page lock serializes block edits. Let the database remove the
+        // saved versions without materializing every block in the session.
+        contentBlockRepository.clearBlocks(id);
+        if (pageRepository.removeLockedPage(id, page.getRevision()) != 1) {
+            throw new EditorialConflict("The page changed. Refresh before removing it.");
+        }
+    }
+
+    private void requireNoDraft(Long id) {
+        if (pageRepository.existsByDraftOfId(id)) {
+            throw new EditorialConflict("Publish or discard the working copy before removing the live page.");
+        }
     }
 
     @Transactional(readOnly = true)
@@ -84,8 +141,11 @@ public class PageService {
 
     @Transactional(readOnly = true)
     public boolean slugExistsForOther(String slug, Long excludeId) {
-        Optional<Page> existing = pageRepository.findBySlug(slug);
-        return existing.isPresent() && !existing.get().getId().equals(excludeId);
+        return pageRepository.findBySlug(slug)
+                .filter(existing -> !existing.getId().equals(excludeId))
+                .filter(existing -> !pageRepository.findById(excludeId)
+                        .map(page -> existing.getId().equals(page.getDraftOfId())).orElse(false))
+                .isPresent();
     }
 
     // Block operations
@@ -101,8 +161,8 @@ public class PageService {
     }
 
     public ContentBlock addBlock(Long pageId, BlockType blockType, String content) {
-        Page page = pageRepository.findById(pageId)
-                .orElseThrow(() -> new PageNotFoundException(pageId));
+        recordChange(pageId);
+        Page page = pageRepository.getReferenceById(pageId);
 
         Integer maxOrder = contentBlockRepository.findMaxSortOrderByPageId(pageId);
 
@@ -118,8 +178,9 @@ public class PageService {
 
     public ContentBlock updateBlock(Long blockId, BlockType blockType, String content) {
         ContentBlock block = contentBlockRepository.findById(blockId)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + blockId));
+                .orElseThrow(() -> new EditorialConflict("The block no longer exists. Reload the page."));
 
+        recordChange(block.getPage().getId());
         block.setBlockType(blockType);
         block.setContent(content);
 
@@ -127,54 +188,38 @@ public class PageService {
     }
 
     public void deleteBlock(Long blockId) {
-        contentBlockRepository.deleteById(blockId);
+        ContentBlock block = contentBlockRepository.findById(blockId)
+                .orElseThrow(() -> new EditorialConflict("This block was already removed."));
+        recordChange(block.getPage().getId());
+        contentBlockRepository.delete(block);
     }
 
-    public void moveBlockUp(Long blockId) {
-        ContentBlock block = contentBlockRepository.findById(blockId)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + blockId));
-
-        List<ContentBlock> blocks = contentBlockRepository.findByPageIdOrderBySortOrderAsc(block.getPage().getId());
-
-        int currentIndex = -1;
-        for (int i = 0; i < blocks.size(); i++) {
-            if (blocks.get(i).getId().equals(blockId)) {
-                currentIndex = i;
-                break;
-            }
-        }
-
-        if (currentIndex > 0) {
-            ContentBlock previousBlock = blocks.get(currentIndex - 1);
-            Integer tempOrder = block.getSortOrder();
-            block.setSortOrder(previousBlock.getSortOrder());
-            previousBlock.setSortOrder(tempOrder);
-            contentBlockRepository.save(block);
-            contentBlockRepository.save(previousBlock);
+    private void recordChange(Long id) {
+        if (pageRepository.recordBlockChange(id) != 1) {
+            throw new EditorialConflict("This page has changed. Return to the list before editing.");
         }
     }
 
-    public void moveBlockDown(Long blockId) {
+    public Long moveBlockUp(Long blockId) {
+        return moveBlock(blockId, contentBlockRepository::findFirstByPageIdAndSortOrderLessThanOrderBySortOrderDesc);
+    }
+
+    public Long moveBlockDown(Long blockId) {
+        return moveBlock(blockId, contentBlockRepository::findFirstByPageIdAndSortOrderGreaterThanOrderBySortOrderAsc);
+    }
+
+    private Long moveBlock(Long blockId, BiFunction<Long, Integer, Optional<ContentBlock>> findNeighbor) {
         ContentBlock block = contentBlockRepository.findById(blockId)
-                .orElseThrow(() -> new RuntimeException("Block not found: " + blockId));
+                .orElseThrow(() -> new EditorialConflict("The block no longer exists. Reload the page."));
+        Long pageId = block.getPage().getId();
+        Integer order = block.getSortOrder();
 
-        List<ContentBlock> blocks = contentBlockRepository.findByPageIdOrderBySortOrderAsc(block.getPage().getId());
-
-        int currentIndex = -1;
-        for (int i = 0; i < blocks.size(); i++) {
-            if (blocks.get(i).getId().equals(blockId)) {
-                currentIndex = i;
-                break;
-            }
-        }
-
-        if (currentIndex >= 0 && currentIndex < blocks.size() - 1) {
-            ContentBlock nextBlock = blocks.get(currentIndex + 1);
-            Integer tempOrder = block.getSortOrder();
-            block.setSortOrder(nextBlock.getSortOrder());
-            nextBlock.setSortOrder(tempOrder);
-            contentBlockRepository.save(block);
-            contentBlockRepository.save(nextBlock);
-        }
+        // Sort positions can have gaps after deletion. Both entities are managed in this transaction.
+        findNeighbor.apply(pageId, order).ifPresent(neighbor -> {
+            recordChange(pageId);
+            block.setSortOrder(neighbor.getSortOrder());
+            neighbor.setSortOrder(order);
+        });
+        return pageId;
     }
 }

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin}">
+<head><title>Review draft</title></head>
+<body>
+<th:block layout:fragment="content">
+    <a class="back-link" th:href="@{/admin/pages}">← All pages</a>
+    <header class="page-header">
+        <div>
+            <h1>Review draft</h1>
+            <p class="mb-0" th:text="${draft.title}">Draft</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-outline-secondary" th:href="@{/admin/pages/{id}/blocks(id=${draft.id})}">Edit blocks</a>
+            <a class="btn btn-outline-primary" th:href="@{/admin/pages/{id}/preview(id=${draft.id})}"
+               target="_blank" rel="noopener">Preview draft</a>
+        </div>
+    </header>
+
+    <div class="review-summary">
+        <div>
+            <h2 th:text="${live == null ? 'First publication' : 'Compare with live'}">Compare with live</h2>
+            <p>
+                <span th:text="${comparison.changes.size()}">0</span>
+                <span th:text="${comparison.changes.size() == 1 ? 'field changed' : 'fields changed'}"></span>
+                · <span th:text="${comparison.unchangedBlocks}">0</span>
+                <span th:text="${comparison.unchangedBlocks == 1 ? 'block unchanged' : 'blocks unchanged'}"></span>
+            </p>
+            <a th:if="${live != null}" th:href="@{'/' + ${live.slug}}" target="_blank" rel="noopener"
+               th:text="${'View live /' + live.slug}">View live page</a>
+        </div>
+        <form th:action="@{/admin/pages/{id}/publish(id=${draft.id})}" method="post">
+            <input type="hidden" name="draftRevision" th:value="${draft.revision}">
+            <input th:if="${live != null}" type="hidden" name="liveRevision" th:value="${live.revision}">
+            <button type="submit" class="btn btn-primary"
+                    th:disabled="${live != null and comparison.changes.isEmpty()}">Publish draft</button>
+        </form>
+    </div>
+    <p th:if="${live != null and comparison.changes.isEmpty()}" class="empty-library">
+        The working copy matches the live page. Edit a block or change the page settings to begin.
+    </p>
+    <p th:if="${live != null and !comparison.changes.isEmpty()}" class="history-explainer">
+        Publishing keeps the previous live page in
+        <a th:href="@{/admin/pages/{id}/history(id=${live.id})}">version history</a>.
+    </p>
+    <th:block th:replace="~{admin/pages/differences :: fields(${comparison}, 'Draft')}"></th:block>
+
+    <div class="review-bottom">
+        <p>Blocks are compared by position. Moving one can change several rows.</p>
+        <form th:if="${live != null}" th:action="@{/admin/pages/{id}/discard(id=${draft.id})}" method="post"
+              data-confirm="Discard the working copy? The published page will stay as it is." data-submit="Discard draft">
+            <input type="hidden" name="draftRevision" th:value="${draft.revision}">
+            <button type="submit" class="btn btn-outline-danger">Discard draft</button>
+        </form>
+    </div>
+</th:block>
+</body>
+</html>
